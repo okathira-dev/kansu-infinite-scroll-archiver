@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { notifyError, notifyInfo } from "@/components/ui/Toaster";
 import { useSearchStore, useServiceConfigStore } from "@/lib/stores";
 import type { SearchQuery, ServiceConfig } from "@/lib/types";
@@ -99,8 +99,12 @@ export function MainPanel({ onRequestClose }: MainPanelProps) {
     reset(buildDefaultQueryFromConfig(initialConfig));
   }, [configs, query.serviceId, reset]);
 
+  const lastKeyword = useRef(query.keyword);
   useEffect(() => {
+    const typing = lastKeyword.current !== query.keyword;
+    lastKeyword.current = query.keyword;
     if (
+      !typing ||
       query.serviceId.trim().length === 0 ||
       query.sortBy.trim().length === 0 ||
       query.targetFieldNames.length === 0

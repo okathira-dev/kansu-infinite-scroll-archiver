@@ -103,7 +103,12 @@ export function FloatingPanel({ children, onClose }: { children: ReactNode; onCl
               閉じる
             </Button>
           </div>
-          <div className="min-h-0 flex-1 overflow-auto overscroll-contain p-4">{children}</div>
+          <div
+            data-archive-scroll=""
+            className="min-h-0 flex-1 overflow-auto overscroll-contain p-4"
+          >
+            {children}
+          </div>
           {(Object.keys(edges) as (keyof typeof edges)[]).map((edge) => (
             <button
               type="button"

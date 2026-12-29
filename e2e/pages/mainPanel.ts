@@ -11,7 +11,8 @@ export async function waitForMainPanel(page: Page) {
     clickSortBy: async (fieldName: string) => {
       const panel = page.locator("#kansu-main-panel");
       await panel
-        .getByRole("button", { name: new RegExp(fieldName) })
+        .getByRole("columnheader")
+        .getByRole("button", { name: fieldName, exact: true })
         .first()
         .click();
     },

@@ -34,6 +34,14 @@ test("メインUI: 前面で位置と寸法を変更し、検索・ソート・�
   extensionId,
 }) => {
   const serviceId = `service-e2e-main-ui-${Date.now()}`;
+  let requests = 0;
+  await page.route("https://picsum.photos/**", (route) => {
+    requests++;
+    return route.fulfill({
+      contentType: "image/svg+xml",
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90"><rect width="160" height="90" fill="teal"/></svg>',
+    });
+  });
   const fixtureHtml = await readFile(FIXTURE_FILE, "utf8");
 
   await page.route(FIXTURE_URL, async (route) => {
@@ -126,7 +134,8 @@ test("メインUI: 前面で位置と寸法を変更し、検索・ソート・�
   await page.locator("[data-slot='select-content']:visible [role='option']").first().click();
   await expect(page.locator("[data-slot='select-content']:visible")).toHaveCount(0);
   await page.click("#kansu-service-select");
-  await page.keyboard.press("Escape");
+  await expect(page.getByRole("listbox")).toBeVisible();
+  await page.getByRole("listbox").press("Escape");
   await expect(page.locator("[data-slot='select-content']:visible")).toHaveCount(0);
 
   const configUpdateResponse = await sendRuntimeMessage<RuntimeResponse<{ configId: string }>>(
@@ -171,7 +180,25 @@ test("メインUI: 前面で位置と寸法を変更し、検索・ソート・�
   // ページ番号は検索結果より先に変わる。次の操作は行の更新まで待つ。
   const rows = mainPanel.getPanel().locator("tbody tr");
   await expect(rows).toHaveCount(10);
-  await mainPanel.goToNextPage();
+  await expect(
+    panel.getByRole("link", { name: "https://example.com/post-1", exact: true }),
+  ).toHaveAttribute("target", "_blank");
+  await expect(panel.getByRole("img", { name: "thumb-1", exact: true })).toBeVisible();
+  const field = panel
+    .getByRole("group", { name: "検索対象フィールド" })
+    .getByRole("button", { name: "digits", exact: true, pressed: true });
+  await field.click();
+  await expect(
+    panel
+      .getByRole("group", { name: "検索対象フィールド" })
+      .getByRole("button", { name: "digits", exact: true, pressed: false }),
+  ).toBeVisible();
+  await panel.getByText(/^検索条件/).click();
+  await expect(panel.locator("#kansu-page-size")).toBeHidden();
+  await panel
+    .getByRole("navigation", { name: "表の上のページ移動" })
+    .getByRole("button", { name: "次へ" })
+    .click();
   await expect(mainPanel.getPanel().getByText("2 / 2 ページ")).toBeVisible();
   await expect(rows).toHaveCount(2);
   await mainPanel.goToPrevPage();
@@ -184,8 +211,14 @@ test("メインUI: 前面で位置と寸法を変更し、検索・ソート・�
   await expect(mainPanel.getPanel().getByText("1 / 2 ページ")).toBeVisible();
   await expect(rows).toHaveCount(10);
 
-  await mainPanel.clickSortBy("title");
-  await expect(mainPanel.getPanel().getByText("日本語タイトル #1")).toBeVisible();
+  await mainPanel.clickSortBy("digits");
+  const digits = panel.getByRole("columnheader", { name: "digits" });
+  await expect(digits).toHaveAttribute("aria-sort", "ascending");
+  await expect(rows.first().getByRole("cell").last()).toHaveText("1");
+  await mainPanel.clickSortBy("digits");
+  await expect(digits).toHaveAttribute("aria-sort", "descending");
+  await expect(rows.first().getByRole("cell").last()).toHaveText("12");
+  expect(requests).toBe(12);
   await page.setViewportSize({ width: 310, height: 290 });
   await expect.poll(bounds).toEqual({ left: 0, top: 0, width: 310, height: 290 });
   await page.locator("#kansu-close-panel").click();
