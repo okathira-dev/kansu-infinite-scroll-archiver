@@ -33,8 +33,7 @@ export interface ResponseError {
  * 成功時は `data`、失敗時は `error` のどちらか一方。
  */
 export type ResponseMessage<T = unknown> =
-  | { ok: true; data: T }
-  | { ok: false; error: ResponseError };
+  { ok: true; data: T } | { ok: false; error: ResponseError };
 
 /** 成功レスポンスを組み立てる。 */
 export const createSuccessResponse = <T>(data: T): ResponseMessage<T> => ({
