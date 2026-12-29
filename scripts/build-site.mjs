@@ -7,6 +7,7 @@ const output = "site-dist";
 const pages = new Map([
   ["", "Kansu（巻子）｜スクロールしたページを保存・検索"],
   ["guide/", "使い方"],
+  ["tutorial/", "体験用の本棚"],
   ["support/", "サポート"],
   ["privacy/", "プライバシーポリシー"],
 ]);
@@ -14,7 +15,7 @@ const template = await readFile("site/layout.html", "utf8");
 const privacy = new MarkdownIt({ html: false }).render(
   await readFile("store/privacy-policy.md", "utf8"),
 );
-const assets = ["style.css", "mark.svg"];
+const assets = ["style.css", "mark.svg", "tutorial.js"];
 await mkdir(output, { recursive: true });
 for (const file of assets) await copyFile(`site/${file}`, `${output}/${file}`);
 

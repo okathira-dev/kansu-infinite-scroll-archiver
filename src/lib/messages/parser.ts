@@ -39,6 +39,8 @@ export const parseRequestMessage = (input: unknown): ValidationResult<RequestMes
   }
 
   switch (input.type) {
+    case "configs/prepareTutorial":
+      return { ok: true, data: { type: "configs/prepareTutorial" } };
     case "configs/list":
       return { ok: true, data: { type: "configs/list" } };
     case "configs/save": {

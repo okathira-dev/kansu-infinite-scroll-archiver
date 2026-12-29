@@ -1,6 +1,7 @@
 import { getKansuDb } from "@/lib/db";
 import { SUPPORTED_SCHEMA_VERSION } from "@/lib/import-export/schemaVersion";
 import { RecordRepository, ServiceConfigRepository } from "@/lib/repositories";
+import { createTutorialConfig, tutorialUrl } from "@/lib/tutorial";
 import type { ImportPayload, ServiceConfig } from "@/lib/types";
 import {
   createErrorResponse,
@@ -69,6 +70,20 @@ export class MessageRouter {
   /** パース済みメッセージを種別でディスパッチする。 */
   private async handle(message: RequestMessage): Promise<ResponseMessage> {
     switch (message.type) {
+      case "configs/prepareTutorial": {
+        const config = await this.serviceConfigRepository.getOrCreate(createTutorialConfig());
+        if (
+          !config.enabled ||
+          config.urlPatterns.length !== 1 ||
+          config.urlPatterns[0] !== tutorialUrl
+        ) {
+          return createErrorResponse(
+            "TUTORIAL_CONFIG_CONFLICT",
+            "体験用の設定が無効か、対象 URL が変更されています。サービス設定を確認してください。",
+          );
+        }
+        return createSuccessResponse({ configId: config.id });
+      }
       case "configs/list":
         return createSuccessResponse({
           configs: await this.serviceConfigRepository.list(),
