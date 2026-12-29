@@ -2,6 +2,8 @@ import { useState } from "react";
 import { ArchiveBrowser } from "@/components/archive/ArchiveBrowser";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/Toaster";
+import type { ResponseMessage } from "@/lib/messages";
+import { tutorialUrl } from "@/lib/tutorial";
 import { PopupAppView } from "./PopupAppView";
 
 const TOGGLE_MAIN_UI_MESSAGE = {
@@ -79,6 +81,25 @@ export function PopupApp() {
     }
   };
 
+  const handleTutorial = async () => {
+    setIsSubmitting(true);
+    try {
+      const reply: ResponseMessage = await browser.runtime.sendMessage({
+        type: "configs/prepareTutorial",
+      });
+      if (!reply.ok) {
+        setStatus(reply.error.message);
+        return;
+      }
+      await browser.tabs.create({ url: tutorialUrl });
+      setStatus("体験用の本棚を開きました");
+    } catch {
+      setStatus("体験用の本棚を開けませんでした。設定を確認してください。");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const handleOpenOptions = async () => {
     try {
       await browser.runtime.openOptionsPage();
@@ -116,6 +137,9 @@ export function PopupApp() {
       isSubmitting={isSubmitting}
       onToggleMainUi={() => {
         void handleToggleMainUi();
+      }}
+      onTutorial={() => {
+        void handleTutorial();
       }}
       onOpenOptions={() => {
         void handleOpenOptions();

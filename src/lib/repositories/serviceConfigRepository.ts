@@ -15,6 +15,16 @@ export class ServiceConfigRepository {
     return configs.map(normalizeServiceConfig);
   }
 
+  /** 同じ ID の設定を上書きしないよう、確認と追加を同じトランザクションで行う。 */
+  async getOrCreate(config: ServiceConfig): Promise<ServiceConfig> {
+    return this.db.transaction("rw", this.db.serviceConfigs, async () => {
+      const existing = await this.findById(config.id);
+      if (existing) return existing;
+      await this.save(config);
+      return config;
+    });
+  }
+
   async save(config: ServiceConfig): Promise<string> {
     const normalized = normalizeServiceConfig(config);
     await this.db.serviceConfigs.put(normalized);
