@@ -11,6 +11,7 @@ export type RequestMessage =
   | { type: "records/countByServiceId"; payload: { serviceId: string } }
   | { type: "records/countsByService" }
   | { type: "configs/list" }
+  | { type: "configs/prepareTutorial" }
   | { type: "configs/save"; payload: ServiceConfig }
   | { type: "configs/delete"; payload: { id: string; deleteRecords?: boolean } }
   | { type: "data/export"; payload: { serviceId: string } }

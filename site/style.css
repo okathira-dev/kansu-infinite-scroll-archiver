@@ -266,7 +266,7 @@ figcaption {
   counter-reset: step;
   gap: 2rem;
 }
-article h3::before {
+.steps article h3::before {
   display: block;
   counter-increment: step;
   content: counter(step, decimal-leading-zero);
@@ -373,4 +373,90 @@ hr {
   footer > span {
     width: 100%;
   }
+}
+main:has(#books) {
+  max-width: 1100px;
+}
+.intro {
+  max-width: 760px;
+}
+.intro h1 {
+  font-size: clamp(1.7rem, 4vw, 2.75rem);
+}
+summary {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  color: var(--green);
+  margin-bottom: 1rem;
+}
+.shelf-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 2.6rem 0 1.2rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--line);
+}
+.shelf-label h2 {
+  margin: 0;
+}
+#books {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr));
+  gap: 1.25rem;
+}
+.volume {
+  display: flex;
+  flex-direction: column;
+  min-height: 185px;
+  align-items: start;
+  background: #e4efe6;
+  border-radius: 2px 12px 12px 2px;
+  box-shadow:
+    inset 8px 0 #124945,
+    inset 10px 0 #fff9,
+    0 2px #12494525;
+  padding: 1.25rem 1.3rem 1.25rem 2rem;
+}
+.volume:nth-child(4n + 2),
+.volume:nth-child(4n + 3) {
+  background: #f5e8d7;
+  box-shadow:
+    inset 8px 0 #a84b25,
+    inset 10px 0 #fff9,
+    0 2px #a84b2525;
+}
+.volume:nth-child(3n) {
+  background: #e6eaf5;
+  box-shadow:
+    inset 8px 0 #45557c,
+    inset 10px 0 #fff9,
+    0 2px #45557c25;
+}
+.volume h3 {
+  font:
+    700 1.29rem / 1.6 "Yu Mincho",
+    serif;
+  margin: 0.65rem 0;
+}
+.number {
+  font:
+    italic 1.3rem Georgia,
+    serif;
+}
+.genre {
+  font-size: 0.86rem;
+  margin-top: auto;
+}
+#more {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  margin-top: 2rem;
+}
+#more[hidden] {
+  display: none;
 }

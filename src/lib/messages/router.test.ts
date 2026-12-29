@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { KansuDb } from "@/lib/db";
 import { SUPPORTED_SCHEMA_VERSION } from "@/lib/import-export/schemaVersion";
 import { RecordRepository, ServiceConfigRepository } from "@/lib/repositories";
+import { createTutorialConfig, tutorialId, tutorialUrl } from "@/lib/tutorial";
 import { MessageRouter } from "./router";
 
 let testDbSequence = 0;
@@ -73,6 +74,41 @@ describe("メッセージルータ", () => {
   // これにより本番コード（KansuDb / Repository）を変更せず、永続化経路をそのまま検証できる。
   Dexie.dependencies.indexedDB = new IDBFactory();
   Dexie.dependencies.IDBKeyRange = IDBKeyRange;
+
+  it("体験用の設定は要求されたときだけ追加し、同時に開始しても重複しない", async () => {
+    const { db, router } = createTestRouter();
+    try {
+      expect(await db.serviceConfigs.count()).toBe(0);
+      const request = { type: "configs/prepareTutorial" };
+      const replies = await Promise.all([router.handleRaw(request), router.handleRaw(request)]);
+      expect(replies.every((reply) => reply.ok)).toBe(true);
+      expect(await db.serviceConfigs.count()).toBe(1);
+      expect(await db.serviceConfigs.get(tutorialId)).toMatchObject({
+        enabled: true,
+        urlPatterns: [tutorialUrl],
+      });
+    } finally {
+      await closeAndDeleteDb(db);
+    }
+  });
+
+  it.each([{ enabled: false }, { urlPatterns: ["https://example.org/*"] }])(
+    "体験開始時に既存の無効設定や別の URL を変更しない %o",
+    async (override) => {
+      const { db, router } = createTestRouter();
+      try {
+        const original = { ...createTutorialConfig(), ...override, name: "変更済み" };
+        await db.serviceConfigs.add(original);
+        expect(await router.handleRaw({ type: "configs/prepareTutorial" })).toMatchObject({
+          ok: false,
+          error: { code: "TUTORIAL_CONFIG_CONFLICT" },
+        });
+        expect(await db.serviceConfigs.get(tutorialId)).toEqual(original);
+      } finally {
+        await closeAndDeleteDb(db);
+      }
+    },
+  );
 
   it("未知の type ではバリデーションエラーを返す", async () => {
     const { db, router } = createTestRouter();
