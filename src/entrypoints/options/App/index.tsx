@@ -3,7 +3,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -40,16 +40,13 @@ import {
   getExtensionStorageEstimate,
 } from "@/lib/storage/extensionStorageEstimate";
 import { useServiceConfigStore } from "@/lib/stores";
-import type { FieldRule, FieldType, ServiceConfig, ServiceNotificationSettings } from "@/lib/types";
+import type { ServiceConfig, ServiceNotificationSettings } from "@/lib/types";
 import { resolveServiceNotificationSettings, validateServiceConfig } from "@/lib/types";
 import { DataTransferSectionView } from "../feature/DataTransferSection";
+import { type EditableFieldRule, FieldRulesEditor } from "../feature/FieldRulesEditor";
 import { NotificationSettingsView } from "../feature/NotificationSettingsView";
 import { ServiceConfigsSectionView } from "../feature/ServiceConfigsSection";
 import { StorageOverviewSectionView } from "../feature/StorageOverviewSection";
-
-interface EditableFieldRule extends FieldRule {
-  uid: string;
-}
 
 interface ConfigEditorState {
   id: string;
@@ -62,8 +59,6 @@ interface ConfigEditorState {
   notificationSettings: ServiceNotificationSettings;
   fieldRules: EditableFieldRule[];
 }
-
-const FIELD_TYPE_OPTIONS: FieldType[] = ["text", "linkUrl", "imageUrl", "regex"];
 
 const createUid = (): string => {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -250,18 +245,6 @@ function App() {
     setIsEditorOpen(false);
     setEditingConfigId(null);
     setEditor(createDefaultEditorState());
-  };
-
-  const updateFieldRule = (
-    uid: string,
-    updater: (fieldRule: EditableFieldRule) => EditableFieldRule,
-  ) => {
-    setEditor((previous) => ({
-      ...previous,
-      fieldRules: previous.fieldRules.map((fieldRule) =>
-        fieldRule.uid === uid ? updater(fieldRule) : fieldRule,
-      ),
-    }));
   };
 
   const handleSaveConfig = async () => {
@@ -573,119 +556,21 @@ function App() {
 
                   <Separator />
 
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-sm font-medium">fieldRules</h3>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() =>
-                          setEditor((previous) => ({
-                            ...previous,
-                            fieldRules: [
-                              ...previous.fieldRules,
-                              {
-                                uid: createUid(),
-                                name: "",
-                                selector: "",
-                                type: "text",
-                              },
-                            ],
-                          }))
-                        }
-                      >
-                        フィールドを追加
-                      </Button>
-                    </div>
-
-                    {editor.fieldRules.map((fieldRule, index) => (
-                      <Card key={fieldRule.uid}>
-                        <CardContent className="grid gap-2 pt-6">
-                          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                            <Input
-                              aria-label={`field-name-${index + 1}`}
-                              placeholder="name"
-                              value={fieldRule.name}
-                              onChange={(event) =>
-                                updateFieldRule(fieldRule.uid, (item) => ({
-                                  ...item,
-                                  name: event.target.value,
-                                }))
-                              }
-                            />
-                            <Input
-                              aria-label={`field-selector-${index + 1}`}
-                              placeholder="selector"
-                              value={fieldRule.selector}
-                              onChange={(event) =>
-                                updateFieldRule(fieldRule.uid, (item) => ({
-                                  ...item,
-                                  selector: event.target.value,
-                                }))
-                              }
-                            />
-                            <Select
-                              value={fieldRule.type}
-                              onValueChange={(value) => {
-                                if (!FIELD_TYPE_OPTIONS.includes(value as FieldType)) {
-                                  return;
-                                }
-                                const nextType = value as FieldType;
-                                updateFieldRule(fieldRule.uid, (item) => ({
-                                  ...item,
-                                  type: nextType,
-                                  regex: nextType === "regex" ? (item.regex ?? "") : undefined,
-                                }));
-                              }}
-                            >
-                              <SelectTrigger className="w-full">
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {FIELD_TYPE_OPTIONS.map((typeOption) => (
-                                  <SelectItem key={typeOption} value={typeOption}>
-                                    {typeOption}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          </div>
-
-                          {fieldRule.type === "regex" && (
-                            <Input
-                              aria-label={`field-regex-${index + 1}`}
-                              placeholder="regex pattern"
-                              value={fieldRule.regex ?? ""}
-                              onChange={(event) =>
-                                updateFieldRule(fieldRule.uid, (item) => ({
-                                  ...item,
-                                  regex: event.target.value,
-                                }))
-                              }
-                            />
-                          )}
-
-                          <div className="flex justify-end">
-                            <Button
-                              type="button"
-                              variant="destructive"
-                              onClick={() =>
-                                setEditor((previous) => ({
-                                  ...previous,
-                                  fieldRules: previous.fieldRules.filter(
-                                    (item) => item.uid !== fieldRule.uid,
-                                  ),
-                                }))
-                              }
-                              disabled={editor.fieldRules.length <= 1}
-                            >
-                              このフィールドを削除
-                            </Button>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    ))}
-                  </div>
+                  <FieldRulesEditor
+                    rules={editor.fieldRules}
+                    onChange={(fieldRules) =>
+                      setEditor((previous) => ({ ...previous, fieldRules }))
+                    }
+                    onAdd={() =>
+                      setEditor((previous) => ({
+                        ...previous,
+                        fieldRules: [
+                          ...previous.fieldRules,
+                          { uid: createUid(), name: "", selector: "", type: "text" },
+                        ],
+                      }))
+                    }
+                  />
                 </div>
               </div>
               <DialogFooter className="mt-auto shrink-0 border-t border-border pt-4">
