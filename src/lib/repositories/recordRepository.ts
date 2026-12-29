@@ -122,9 +122,9 @@ export class RecordRepository {
     const keys = records.map((record) => [record.serviceId, record.uniqueKey] as [string, string]);
     const existing = await this.db.records.bulkGet(keys);
     const existingKeys = new Set<string>();
-    for (const [index, value] of existing.entries()) {
+    for (const value of existing) {
       if (value) {
-        const [serviceId, uniqueKey] = keys[index];
+        const { serviceId, uniqueKey } = value;
         existingKeys.add(`${serviceId}::${uniqueKey}`);
       }
     }

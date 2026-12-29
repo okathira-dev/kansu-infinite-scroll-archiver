@@ -53,7 +53,7 @@ export const test = base.extend<{
   // 拡張機能のIDを取得
   extensionId: async ({ context }, use) => {
     const worker = await getAnyWorker(context);
-    const extensionId = worker.url().split("/")[2];
+    const extensionId = new URL(worker.url()).hostname;
     await use(extensionId);
   },
 });
