@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -9,18 +10,19 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import type { SearchQuery, SearchResult, ServiceConfig } from "@/lib/types";
-import { FloatingPanel } from "../../ui/FloatingPanel";
-import { PaginationControls } from "../../ui/PaginationControls";
-import { RecordTable } from "../../ui/RecordTable";
-import { SearchBar } from "../../ui/SearchBar";
+import { PaginationControls } from "./PaginationControls";
+import { RecordTable } from "./RecordTable";
+import { SearchBar } from "./SearchBar";
 
-interface MainPanelViewProps {
-  onRequestClose: () => void;
+interface ArchiveViewProps {
+  compact?: boolean;
+  error?: string | null;
   configs: ServiceConfig[];
   query: SearchQuery;
   result: SearchResult;
   loading: boolean;
   availableFieldNames: string[];
+  onRefresh: () => void;
   onConfigChange: (serviceId: string) => void;
   onKeywordChange: (keyword: string) => void;
   onToggleTargetField: (fieldName: string) => void;
@@ -29,20 +31,22 @@ interface MainPanelViewProps {
   onPageChange: (page: number) => void;
 }
 
-export function MainPanelView({
-  onRequestClose,
+export function ArchiveView({
+  compact,
+  error,
   configs,
   query,
   result,
   loading,
   availableFieldNames,
+  onRefresh,
   onConfigChange,
   onKeywordChange,
   onToggleTargetField,
   onPageSizeChange,
   onSortBy,
   onPageChange,
-}: MainPanelViewProps) {
+}: ArchiveViewProps) {
   const start = useRef<HTMLDivElement>(null);
   const previousPage = useRef(query.page);
   useEffect(() => {
@@ -55,6 +59,17 @@ export function MainPanelView({
     previousPage.current = query.page;
   }, [query.page]);
   const config = configs.find((entry) => entry.id === query.serviceId);
+  const refresh = (
+    <Button
+      type="button"
+      className="shrink-0"
+      variant="outline"
+      onClick={onRefresh}
+      disabled={loading}
+    >
+      再読み込み
+    </Button>
+  );
   const pagination = {
     page: query.page,
     pageSize: query.pageSize,
@@ -62,27 +77,39 @@ export function MainPanelView({
     onPageChange,
   };
   return (
-    <FloatingPanel onClose={onRequestClose}>
-      <div className="space-y-4">
+    <div className="space-y-4">
+      {error && (
+        <p role="alert" className="text-destructive text-sm">
+          {error}
+        </p>
+      )}
+      {!compact && (
         <p className="text-sm text-muted-foreground">
           Alt + ← / → でページ移動できます。検索条件は入力中に自動反映されます。
         </p>
-        {configs.length === 0 ? (
+      )}
+      {configs.length === 0 ? (
+        <div className="space-y-2">
           <p className="text-sm text-muted-foreground">
-            利用可能なサービス設定がありません。Options から設定を追加してください。
+            {loading
+              ? "サービス設定を取得中です。"
+              : "利用可能なサービス設定がありません。設定画面から追加してください。"}
           </p>
-        ) : (
-          <>
-            <div className="grid gap-2">
-              <Label className="select-text" htmlFor="kansu-service-select">
-                サービス
-              </Label>
+          {refresh}
+        </div>
+      ) : (
+        <>
+          <div className="grid gap-2">
+            <Label className="select-text" htmlFor="kansu-service-select">
+              サービス
+            </Label>
+            <div className="flex items-center gap-2">
               <Select
                 value={query.serviceId}
                 items={configs.map((config) => ({ value: config.id, label: config.name }))}
                 onValueChange={onConfigChange}
               >
-                <SelectTrigger id="kansu-service-select" className="w-full">
+                <SelectTrigger id="kansu-service-select" className="min-w-0 flex-1">
                   <SelectValue placeholder="サービスを選択" />
                 </SelectTrigger>
                 <SelectContent>
@@ -93,39 +120,41 @@ export function MainPanelView({
                   ))}
                 </SelectContent>
               </Select>
+              {refresh}
             </div>
+          </div>
 
-            <SearchBar
-              keyword={query.keyword}
-              targetFieldNames={query.targetFieldNames}
-              availableFieldNames={availableFieldNames}
-              pageSize={query.pageSize}
-              onKeywordChange={onKeywordChange}
-              onToggleTargetField={onToggleTargetField}
-              onPageSizeChange={onPageSizeChange}
-            />
+          <SearchBar
+            compact={compact}
+            keyword={query.keyword}
+            targetFieldNames={query.targetFieldNames}
+            availableFieldNames={availableFieldNames}
+            pageSize={query.pageSize}
+            onKeywordChange={onKeywordChange}
+            onToggleTargetField={onToggleTargetField}
+            onPageSizeChange={onPageSizeChange}
+          />
 
-            <Separator />
+          <Separator />
 
-            <div ref={start} className="scroll-mt-3">
-              {result.total > query.pageSize && <PaginationControls above {...pagination} />}
-            </div>
-            <RecordTable
-              key={query.serviceId}
-              fieldRules={config?.fieldRules}
-              records={result.records}
-              fieldNames={availableFieldNames}
-              sortBy={query.sortBy}
-              sortOrder={query.sortOrder}
-              onSortBy={onSortBy}
-            />
+          <div ref={start} className="scroll-mt-3">
+            {result.total > query.pageSize && <PaginationControls above {...pagination} />}
+          </div>
+          <RecordTable
+            key={query.serviceId}
+            fieldRules={config?.fieldRules}
+            records={result.records}
+            fieldNames={availableFieldNames}
+            sortBy={query.sortBy}
+            sortOrder={query.sortOrder}
+            onSortBy={onSortBy}
+          />
 
-            <PaginationControls {...pagination} />
+          <PaginationControls {...pagination} />
 
-            {loading && <p className="text-xs text-muted-foreground">検索中...</p>}
-          </>
-        )}
-      </div>
-    </FloatingPanel>
+          {loading && <p className="text-xs text-muted-foreground">検索中...</p>}
+        </>
+      )}
+    </div>
   );
 }

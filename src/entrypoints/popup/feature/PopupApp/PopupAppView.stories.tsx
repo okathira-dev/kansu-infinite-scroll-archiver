@@ -20,6 +20,8 @@ const meta = {
     onToggleMainUi: () => undefined,
     onTutorial: () => undefined,
     onOpenOptions: () => undefined,
+    onBrowse: () => undefined,
+    onOpenWindow: () => undefined,
   },
 } satisfies Meta<typeof PopupAppView>;
 
@@ -32,6 +34,8 @@ export const Default: Story = {
     const [args, updateArgs] = useArgs<PopupAppViewStoryArgs>();
     return (
       <PopupAppView
+        onBrowse={() => updateArgs({ status: "保存データを表示" })}
+        onOpenWindow={() => updateArgs({ status: "ウィンドウを表示" })}
         status={args.status}
         isSubmitting={args.isSubmitting}
         onToggleMainUi={() => {

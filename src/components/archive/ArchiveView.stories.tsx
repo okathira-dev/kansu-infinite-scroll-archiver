@@ -2,10 +2,9 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ComponentProps } from "react";
 import { useArgs } from "storybook/preview-api";
 import type { SearchQuery, SearchResult, ServiceConfig } from "@/lib/types";
-import "../../ui/style.css";
-import { MainPanelView } from "./MainPanelView";
+import { ArchiveView } from "./ArchiveView";
 
-type MainPanelStoryArgs = ComponentProps<typeof MainPanelView>;
+type ArchiveStoryArgs = ComponentProps<typeof ArchiveView>;
 
 const demoConfigs: ServiceConfig[] = [
   {
@@ -62,7 +61,7 @@ const demoResult: SearchResult = {
 };
 
 const meta = {
-  component: MainPanelView,
+  component: ArchiveView,
   decorators: [
     (Story) => (
       <div className="min-h-screen bg-muted/20 p-6">
@@ -82,7 +81,7 @@ const meta = {
     result: demoResult,
     loading: false,
     availableFieldNames: ["title", "author", "url"],
-    onRequestClose: () => undefined,
+    onRefresh: () => undefined,
     onConfigChange: () => undefined,
     onKeywordChange: () => undefined,
     onToggleTargetField: () => undefined,
@@ -90,25 +89,25 @@ const meta = {
     onSortBy: () => undefined,
     onPageChange: () => undefined,
   },
-} satisfies Meta<typeof MainPanelView>;
+} satisfies Meta<typeof ArchiveView>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   render: () => {
-    const [args, updateArgs] = useArgs<MainPanelStoryArgs>();
+    const [args, updateArgs] = useArgs<ArchiveStoryArgs>();
     const query = args.query;
     const availableFieldNames = args.availableFieldNames;
 
     return (
-      <MainPanelView
-        onRequestClose={args.onRequestClose}
+      <ArchiveView
         configs={args.configs}
         query={query}
         result={args.result}
         loading={args.loading}
         availableFieldNames={availableFieldNames}
+        onRefresh={args.onRefresh}
         onConfigChange={(serviceId) => {
           updateArgs({
             query: { ...query, serviceId, page: 1 },

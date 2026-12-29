@@ -169,6 +169,8 @@ export const useSearchStore = create<SearchStoreState>((set, get) => ({
     }
   },
   reset(partialQuery = {}) {
+    // 切り替え前のサービスへの非同期応答を破棄する。
+    searchRequestSequence += 1;
     set({
       query: {
         ...createDefaultQuery(),

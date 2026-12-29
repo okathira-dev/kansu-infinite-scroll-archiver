@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/select";
 
 interface SearchBarProps {
+  compact?: boolean;
   keyword: string;
   targetFieldNames: string[];
   pageSize: number;
@@ -20,6 +21,7 @@ interface SearchBarProps {
 }
 
 export function SearchBar({
+  compact,
   keyword,
   targetFieldNames,
   pageSize,
@@ -43,7 +45,7 @@ export function SearchBar({
         />
       </div>
 
-      <details className="rounded-lg border px-3 py-2 text-sm" open>
+      <details className="rounded-lg border px-3 py-2 text-sm" open={!compact}>
         <summary className="cursor-pointer select-text font-medium">
           検索条件（{targetFieldNames.length} / {availableFieldNames.length} 項目・{pageSize}{" "}
           件ずつ）
@@ -72,7 +74,7 @@ export function SearchBar({
         </fieldset>
 
         <div className="mt-3 flex items-center gap-2">
-          <Label className="select-text" htmlFor="kansu-page-size">
+          <Label className="shrink-0 select-text whitespace-nowrap" htmlFor="kansu-page-size">
             表示件数
           </Label>
           <Select
@@ -84,7 +86,7 @@ export function SearchBar({
               onPageSizeChange(Number(value));
             }}
           >
-            <SelectTrigger id="kansu-page-size" className="w-full">
+            <SelectTrigger id="kansu-page-size" className="w-28">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

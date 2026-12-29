@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { ArchiveBrowser } from "@/components/archive/ArchiveBrowser";
+import { Button } from "@/components/ui/button";
+import { Toaster } from "@/components/ui/Toaster";
 import type { ResponseMessage } from "@/lib/messages";
 import { tutorialUrl } from "@/lib/tutorial";
 import { PopupAppView } from "./PopupAppView";
@@ -9,6 +12,19 @@ const TOGGLE_MAIN_UI_MESSAGE = {
 
 /** Popup の統合（ブラウザ API・状態）。 */
 export function PopupApp() {
+  const [browsing, setBrowsing] = useState(false);
+  const openArchive = async () => {
+    try {
+      await browser.windows.create({
+        url: browser.runtime.getURL("/archive.html"),
+        type: "popup",
+        width: 960,
+        height: 760,
+      });
+    } catch {
+      setStatus("アーカイブのウィンドウを開けませんでした");
+    }
+  };
   const [status, setStatus] = useState<string>("待機中");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -97,8 +113,26 @@ export function PopupApp() {
     }
   };
 
+  if (browsing)
+    return (
+      <main
+        className="w-[480px] max-h-[580px] overflow-auto p-3 bg-background"
+        data-archive-scroll=""
+      >
+        <Toaster />
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <h1 className="text-base font-semibold">保存データ</h1>
+          <Button type="button" variant="outline" size="sm" onClick={() => setBrowsing(false)}>
+            メニューに戻る
+          </Button>
+        </div>
+        <ArchiveBrowser compact />
+      </main>
+    );
   return (
     <PopupAppView
+      onBrowse={() => setBrowsing(true)}
+      onOpenWindow={() => void openArchive()}
       status={status}
       isSubmitting={isSubmitting}
       onToggleMainUi={() => {

@@ -15,6 +15,18 @@ describe("useSearchStore", () => {
     });
   });
 
+  it("サービス切替前の検索結果が遅れて返っても表示しない", async () => {
+    vi.spyOn(browser.runtime, "sendMessage").mockImplementation(async () => ({
+      ok: true,
+      data: { records: [], total: 99 },
+    }));
+    const pending = useSearchStore.getState().search();
+    useSearchStore.getState().reset({ serviceId: "svc-2" });
+    await pending;
+    expect(useSearchStore.getState().result.total).toBe(0);
+    expect(useSearchStore.getState().loading).toBe(false);
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
   });
