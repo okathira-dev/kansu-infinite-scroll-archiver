@@ -1,6 +1,6 @@
 # Chrome Web Store リリース手順（Kansu）
 
-この文書は、**開発者がローカルでコマンドを実行し**、ビルド成果物を Chrome Web Store に提出するまでの手順と、ストア周りの要点をまとめたものです。ストア掲載文案の最終稿やプライバシーポリシー URL のホスティングはリポジトリ外の判断が伴います。
+この文書は、**開発者がローカルでコマンドを実行し**、ビルド成果物を Chrome Web Store に提出するまでの手順と、ストア周りの要点をまとめたものです。掲載用 URL と確認事項は「登録情報だけを更新する場合」を参照してください。
 
 ## Chrome Web Store の流れ（概要）
 
@@ -25,7 +25,14 @@
 
 リポジトリ直下の [`store/`](../store/) に、ダッシュボードの **Store Listing** 向け素材と、**Privacy タブ用のプライバシーポリシー**（[`privacy-policy.md`](../store/privacy-policy.md)）を集約しています（スクリーンショット PNG、ストア用アイコン、長文説明の転記元テキストなど）。ZIP 成果物（`.output/`）とは別物であり、**人間がストア画面にアップロード・転記する**前提です。
 
-実装計画（Phase 6）では、**v1（初回の本番相当リリース）**のタイミングで、製品版の UI・文言・要件と矛盾しないよう画像・文案を差し替える想定です。詳細は [implementation_plan.md](implementation_plan.md) の「3.7. Phase 6」を参照してください。
+現在の掲載用画像は配布版のタグ `v0.1.2` をビルドし、[体験用の本棚](https://okathira.github.io/kansu-infinite-scroll-archiver/tutorial/) の架空の本だけを使って撮影したものです。`screen01.png` は24冊を表示して「海」で検索した結果、`screen02.png` は同じ設定の編集画面です。再撮影するときも配布版と一致する UI を使い、開発用ページ、アドレスバー、拡張 ID、個人情報の写り込みを確認してください。
+
+## 登録情報だけを更新する場合
+
+1. [サイトの公開手順](site.md) に沿って各ページを確認します。ストア管理アカウントの Search Console で <https://okathira.github.io/kansu-infinite-scroll-archiver/> を URL プレフィックスとして登録し、[所有権確認](https://support.google.com/webmasters/answer/9008080?hl=ja) に使ったメタタグを `site/layout.html` に残します。
+2. ストアの公式 URL の候補に正しいサイトが出たことを確認し、下表の各 URL、詳細説明、掲載画像、Privacy 欄を更新します。未配布の機能やバージョンを掲載しないでください。
+3. 今回は限定公開を維持します。新しい ZIP はアップロードしません。下書きに別のパッケージや意図しない変更が含まれていないことを確認し、掲載情報の変更だけを審査に提出します。
+4. 反映後は掲載ページ、サポートハブ、プライバシー欄から各リンクを開き、移管前の URL や転送への依存が残っていないことを確認します。限定公開のインストール先や管理画面の URL、拡張 ID は公開 Issue に書きません。
 
 ## 提出前のローカル検証（コマンドは開発者が実行）
 
@@ -101,9 +108,9 @@ pnpm zip
 - [ ] アイコンが揃っているか（ビルド出力 `icon/` を確認）
 - [ ] 権限が最小限であることの説明を、ストアの Privacy / 説明文で矛盾なく書けるか（上記「本リポジトリの権限・挙動」を参照）
 - [ ] 主要シナリオの手動確認（Options で設定 → 対象 URL で抽出 → メイン UI で検索 → インポート/エクスポート など）
-- [ ] スクリーンショット・掲載文案・サポート連絡先・プライバシーポリシー URL（[privacy-policy.md を GitHub で開く URL](https://github.com/okathira/kansu-infinite-scroll-archiver/blob/main/store/privacy-policy.md)）が揃っている
+- [ ] スクリーンショット・掲載文案・[サポート](https://okathira.github.io/kansu-infinite-scroll-archiver/support/)・[プライバシーポリシー](https://okathira.github.io/kansu-infinite-scroll-archiver/privacy/) が揃っている
 - [ ] Store の詳細説明は [store/chrome-web-store-store-listing-long-ja.txt](../store/chrome-web-store-store-listing-long-ja.txt) から転記し、文字数上限と [requirements.md](requirements.md) との矛盾がないか確認した
-- [ ] `store/` のスクリーンショット・アイコンが、提出時点の画面・解像度要件を満たしている（v1 前はたたき台でも可。計画どおり v1 で差し替える場合はその旨を把握している）
+- [ ] `store/` のスクリーンショット・アイコンが、提出時点の画面・解像度要件を満たしている
 
 ## 提出用メタ情報草案（テンプレート）
 
@@ -118,20 +125,17 @@ pnpm zip
 | 詳細説明 | [store/chrome-web-store-store-listing-long-ja.txt](../store/chrome-web-store-store-listing-long-ja.txt) |
 | カテゴリ | ツール |
 | 言語 | **日本語**（初回。英語 UI や英語ストアは後続で検討） |
-| Homepage URL | <https://github.com/okathira/kansu-infinite-scroll-archiver> |
-| Support URL | <https://github.com/okathira/kansu-infinite-scroll-archiver/issues> |
-| Official URL | [所有権を確認済みのサイト](https://developer.chrome.com/docs/webstore/cws-dashboard-listing) がある場合に選択する。 |
+| Homepage URL | <https://okathira.github.io/kansu-infinite-scroll-archiver/> |
+| Support URL | <https://okathira.github.io/kansu-infinite-scroll-archiver/support/> |
+| Official URL | [所有権確認済みのサイト](https://developer.chrome.com/docs/webstore/cws-dashboard-listing) から <https://okathira.github.io/kansu-infinite-scroll-archiver/> を選択 |
+| Privacy Policy URL | <https://okathira.github.io/kansu-infinite-scroll-archiver/privacy/> |
 | スクリーンショット（1280×800 または 640×400 推奨など） | [best_listing](https://developer.chrome.com/docs/webstore/best_listing) を参照し枚数・サイズを満たす。 |
 
 manifest の `description` とストアの長文説明は**別フィールド**ですが、初回は**日本語で矛盾のない事実**（権限・ローカル保存・非送信）を両方に書くと審査・利用者の理解が取りやすいです。ストア側で画面別の訴求や手順を補足してください。
 
 ## プライバシーポリシー（ストア提出用 URL）
 
-Chrome Web Store の **Privacy → プライバシー ポリシーの URL** には、次の **GitHub 上の本ファイル**（HTTPS）を指定できる。
-
-- [プライバシーポリシー（GitHub 表示）](https://github.com/okathira/kansu-infinite-scroll-archiver/blob/main/store/privacy-policy.md)
-
-リポジトリ内の正本は [`store/privacy-policy.md`](../store/privacy-policy.md)。既定ブランチ名が `main` でない場合は URL のブランチ名を読み替える。
+Chrome Web Store の **Privacy → プライバシー ポリシーの URL** には [公式サイトのプライバシーポリシー](https://okathira.github.io/kansu-infinite-scroll-archiver/privacy/) を指定します。リポジトリ内の正本は [`store/privacy-policy.md`](../store/privacy-policy.md) です。ポリシーを更新したら Pages の再デプロイを確認します。
 
 ## プライバシー方針文のたたき台（技術事実ベース）
 
