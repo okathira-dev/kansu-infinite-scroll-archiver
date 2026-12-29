@@ -15,12 +15,8 @@ const template = await readFile("site/layout.html", "utf8");
 const privacy = new MarkdownIt({ html: false }).render(
   await readFile("store/privacy-policy.md", "utf8"),
 );
-const covers = Array.from(
-  { length: 24 },
-  (_, i) => `covers/${String(i + 1).padStart(2, "0")}.webp`,
-);
-const assets = ["style.css", "favicon.png", "tutorial.js", ...covers];
-await mkdir(`${output}/covers`, { recursive: true });
+const assets = ["style.css", "mark.svg", "tutorial.js"];
+await mkdir(output, { recursive: true });
 for (const file of assets) await copyFile(`site/${file}`, `${output}/${file}`);
 
 for (const [path, title] of pages) {

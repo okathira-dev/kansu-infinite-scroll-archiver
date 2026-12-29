@@ -25,16 +25,7 @@
 
 リポジトリ直下の [`store/`](../store/) に、ダッシュボードの **Store Listing** 向け素材と、**Privacy タブ用のプライバシーポリシー**（[`privacy-policy.md`](../store/privacy-policy.md)）を集約しています（スクリーンショット PNG、ストア用アイコン、長文説明の転記元テキストなど）。ZIP 成果物（`.output/`）とは別物であり、**人間がストア画面にアップロード・転記する**前提です。
 
-画像を差し替えるときは次のファイルを使います。審査提出時の `store/0.2.0/` は比較用に残しています。
-
-| 登録欄 | ファイル | 形式 |
-| --- | --- | --- |
-| ショップ アイコン | [shopicon.png](../store/shopicon.png) | 128×128、透過 PNG |
-| プロモーション タイル（小） | [promo.png](../store/illustrated/promo.png) | 440×280、24 ビット PNG |
-| マーキー プロモーション タイル | [marquee.png](../store/illustrated/marquee.png) | 1400×560、24 ビット PNG |
-| スクリーンショット | [ページ内検索](../store/illustrated/screen01.png)、[別ウィンドウ](../store/illustrated/screen02.png)、[抽出設定](../store/illustrated/screen03.png) | 各 1280×800、24 ビット PNG |
-
-スクリーンショットは 0.2.0 の [体験用の本棚](https://okathira.github.io/kansu-infinite-scroll-archiver/tutorial/) に「表紙」（`img.cover`、画像 URL）を追加し、架空の本だけで撮影しました。ページ内では読み込み済みの表紙を表示し、別ウィンドウでは URL を表示します。再撮影するときも開発用ページ、アドレスバー、拡張 ID、個人情報の写り込みを確認してください。
+現在の掲載用画像は配布版のタグ `v0.1.2` をビルドし、[体験用の本棚](https://okathira.github.io/kansu-infinite-scroll-archiver/tutorial/) の架空の本だけを使って撮影したものです。`screen01.png` は24冊を表示して「海」で検索した結果、`screen02.png` は同じ設定の編集画面です。再撮影するときも配布版と一致する UI を使い、開発用ページ、アドレスバー、拡張 ID、個人情報の写り込みを確認してください。
 
 ## 0.2.0 の更新準備
 
