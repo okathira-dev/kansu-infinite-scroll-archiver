@@ -40,3 +40,6 @@ web-ext.config.ts
 
 # TypeScript（incremental ビルドのキャッシュ）
 *.tsbuildinfo
+
+# GitHub Pages
+/site-dist/

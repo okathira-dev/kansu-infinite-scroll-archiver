@@ -18,6 +18,7 @@ const meta = {
     status: "待機中",
     isSubmitting: false,
     onToggleMainUi: () => undefined,
+    onTutorial: () => undefined,
     onOpenOptions: () => undefined,
   },
 } satisfies Meta<typeof PopupAppView>;
@@ -39,6 +40,7 @@ export const Default: Story = {
           }
           updateArgs({ status: "メインUIの表示切替を送信しました" });
         }}
+        onTutorial={() => updateArgs({ status: "体験用の本棚を開きました" })}
         onOpenOptions={() => {
           updateArgs({ status: "Optionsページを開きました" });
         }}
