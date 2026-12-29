@@ -1,7 +1,6 @@
 import { createElement } from "react";
 import ReactDOM from "react-dom/client";
 import { createShadowRootUi } from "wxt/utils/content-script-ui/shadow-root";
-import { SelectPortalContainerProvider } from "@/components/ui/select";
 import { isConfigsUpdatedMessage } from "@/lib/messages/systemEvents";
 import { ArchiveSaveToast } from "./feature/ArchiveSaveToast";
 import { MainPanel } from "./feature/MainPanel";
@@ -76,16 +75,12 @@ export default defineContentScript({
         container.append(reactHost);
         const root = ReactDOM.createRoot(reactHost);
         root.render(
-          createElement(
-            SelectPortalContainerProvider,
-            { value: container },
-            createElement(MainPanel, {
-              onRequestClose: () => {
-                ui.remove();
-                isMounted = false;
-              },
-            }),
-          ),
+          createElement(MainPanel, {
+            onRequestClose: () => {
+              ui.remove();
+              isMounted = false;
+            },
+          }),
         );
         return { root };
       },
@@ -111,6 +106,7 @@ export default defineContentScript({
       "pagehide",
       () => {
         browser.runtime.onMessage.removeListener(messageListener);
+        if (isMounted) ui.remove();
         notificationUi.remove();
       },
       { once: true },
