@@ -101,7 +101,7 @@ pnpm zip
 - [ ] アイコンが揃っているか（ビルド出力 `icon/` を確認）
 - [ ] 権限が最小限であることの説明を、ストアの Privacy / 説明文で矛盾なく書けるか（上記「本リポジトリの権限・挙動」を参照）
 - [ ] 主要シナリオの手動確認（Options で設定 → 対象 URL で抽出 → メイン UI で検索 → インポート/エクスポート など）
-- [ ] スクリーンショット・掲載文案・サポート連絡先・プライバシーポリシー URL（[privacy-policy.md を GitHub で開く URL](https://github.com/okathira-dev/kansu-infinite-scroll-archiver/blob/main/store/privacy-policy.md)）が揃っている
+- [ ] スクリーンショット・掲載文案・サポート連絡先・プライバシーポリシー URL（[privacy-policy.md を GitHub で開く URL](https://github.com/okathira/kansu-infinite-scroll-archiver/blob/main/store/privacy-policy.md)）が揃っている
 - [ ] Store の詳細説明は [store/chrome-web-store-store-listing-long-ja.txt](../store/chrome-web-store-store-listing-long-ja.txt) から転記し、文字数上限と [requirements.md](requirements.md) との矛盾がないか確認した
 - [ ] `store/` のスクリーンショット・アイコンが、提出時点の画面・解像度要件を満たしている（v1 前はたたき台でも可。計画どおり v1 で差し替える場合はその旨を把握している）
 
@@ -118,7 +118,9 @@ pnpm zip
 | 詳細説明 | [store/chrome-web-store-store-listing-long-ja.txt](../store/chrome-web-store-store-listing-long-ja.txt) |
 | カテゴリ | ツール |
 | 言語 | **日本語**（初回。英語 UI や英語ストアは後続で検討） |
-| 公式サイト / サポート URL | 本リポジトリを指す場合は `https://github.com/okathira-dev/kansu-infinite-scroll-archiver`（Issues や README への導線として利用可）。別サイトを公式とする場合はその URL。 |
+| Homepage URL | <https://github.com/okathira/kansu-infinite-scroll-archiver> |
+| Support URL | <https://github.com/okathira/kansu-infinite-scroll-archiver/issues> |
+| Official URL | [所有権を確認済みのサイト](https://developer.chrome.com/docs/webstore/cws-dashboard-listing) がある場合に選択する。 |
 | スクリーンショット（1280×800 または 640×400 推奨など） | [best_listing](https://developer.chrome.com/docs/webstore/best_listing) を参照し枚数・サイズを満たす。 |
 
 manifest の `description` とストアの長文説明は**別フィールド**ですが、初回は**日本語で矛盾のない事実**（権限・ローカル保存・非送信）を両方に書くと審査・利用者の理解が取りやすいです。ストア側で画面別の訴求や手順を補足してください。
@@ -127,7 +129,7 @@ manifest の `description` とストアの長文説明は**別フィールド**�
 
 Chrome Web Store の **Privacy → プライバシー ポリシーの URL** には、次の **GitHub 上の本ファイル**（HTTPS）を指定できる。
 
-- [プライバシーポリシー（GitHub 表示）](https://github.com/okathira-dev/kansu-infinite-scroll-archiver/blob/main/store/privacy-policy.md)
+- [プライバシーポリシー（GitHub 表示）](https://github.com/okathira/kansu-infinite-scroll-archiver/blob/main/store/privacy-policy.md)
 
 リポジトリ内の正本は [`store/privacy-policy.md`](../store/privacy-policy.md)。既定ブランチ名が `main` でない場合は URL のブランチ名を読み替える。
 
