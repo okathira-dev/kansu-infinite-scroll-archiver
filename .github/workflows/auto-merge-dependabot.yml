@@ -1,34 +1,58 @@
-# ref: https://docs.github.com/ja/code-security/dependabot/working-with-dependabot/automating-dependabot-with-github-actions#enable-auto-merge-on-a-pull-request
-#
-# メジャーアップデート以外のDependabot PRがCIに通っていれば自動マージする
-#
-# リポジトリ側の前提（未設定だと自動マージが有効にならない／マージされない）:
-# - Settings → General → Pull Requests: Allow auto-merge
-# - Settings → Actions → General: Workflow permissions が Read and write（組織方針含む）
-# - main のブランチ保護: 必須チェックに CI が含まれること／必須レビューがある場合は別途自動承認など
+# main の必須チェック ci と e2e を通った単一の npm パッチだけを自動マージする。
 name: Dependabot auto-merge
 
 on:
   pull_request:
+    branches: [main]
 
 permissions:
+  checks: read
+  statuses: read
   contents: write
   pull-requests: write
 
 jobs:
   dependabot:
     runs-on: ubuntu-latest
-    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    timeout-minutes: 15
+    if: >-
+      github.actor == 'dependabot[bot]' &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !github.event.pull_request.draft
     steps:
-      - name: Dependabot metadata
+      - name: Dependabot の更新内容を確認
         id: metadata
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Enable auto-merge for Dependabot PRs
-        if: steps.metadata.outputs.update-type != 'version-update:semver-major'
-        run: gh pr merge --auto --merge "$PR_URL"
+      # fetch-metadata はブランチ名から npm_and_yarn を取得する。
+      - name: 単一の npm パッチを必須チェック通過後にマージ
+        if: >-
+          steps.metadata.outputs.package-ecosystem == 'npm_and_yarn' &&
+          steps.metadata.outputs.update-type == 'version-update:semver-patch' &&
+          steps.metadata.outputs.dependency-names != '' &&
+          !contains(steps.metadata.outputs.dependency-names, ',')
+        # 予約を残すと、後から追加された別のコミットまでマージされる可能性がある。
+        run: |
+          for ((i=0; i<40; i++)); do
+            pr=$(gh pr view "$PR_URL" --json headRefOid,state,baseRefName,isDraft,mergeStateStatus,statusCheckRollup)
+            jq -e --arg sha "$HEAD_SHA" '.state == "OPEN" and .baseRefName == "main" and .isDraft == false and .headRefOid == $sha' <<< "$pr" >/dev/null || exit 0
+            # 自分自身が実行中の間は UNSTABLE になり得る。他のチェックは全て成功が必要。
+            if jq -e '
+              (.mergeStateStatus == "CLEAN" or .mergeStateStatus == "UNSTABLE") and
+              ([.statusCheckRollup[] | select(.name == "ci" or .name == "e2e") | .name] |
+                sort == ["ci", "e2e"]) and
+              all(.statusCheckRollup[] | select(.name != "dependabot"); (.conclusion // .state) == "SUCCESS")
+            ' <<< "$pr" >/dev/null; then
+              gh pr merge --merge --match-head-commit "$HEAD_SHA" "$PR_URL"
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "必須チェック待ちのまま時間切れになったため、手動確認に切り替えます。"
         env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
