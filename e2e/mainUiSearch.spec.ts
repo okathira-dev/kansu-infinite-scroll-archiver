@@ -124,14 +124,21 @@ test("メインUI: 検索・ソート・ページ移動を実行できる", asyn
       timeout: E2E_BACKGROUND_SYNC_TIMEOUT_MS,
     })
     .toContain("合計 12 件");
+  // ページ番号は検索結果より先に変わる。次の操作は行の更新まで待つ。
+  const rows = mainPanel.getPanel().locator("tbody tr");
+  await expect(rows).toHaveCount(10);
   await mainPanel.goToNextPage();
   await expect(mainPanel.getPanel().getByText("2 / 2 ページ")).toBeVisible();
+  await expect(rows).toHaveCount(2);
   await mainPanel.goToPrevPage();
   await expect(mainPanel.getPanel().getByText("1 / 2 ページ")).toBeVisible();
+  await expect(rows).toHaveCount(10);
   await page.keyboard.press("Alt+ArrowRight");
   await expect(mainPanel.getPanel().getByText("2 / 2 ページ")).toBeVisible();
+  await expect(rows).toHaveCount(2);
   await page.keyboard.press("Alt+ArrowLeft");
   await expect(mainPanel.getPanel().getByText("1 / 2 ページ")).toBeVisible();
+  await expect(rows).toHaveCount(10);
 
   await mainPanel.clickSortBy("title");
   await expect(mainPanel.getPanel().getByText("日本語タイトル #1")).toBeVisible();
