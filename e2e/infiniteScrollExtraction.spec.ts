@@ -169,3 +169,93 @@ test("無限スクロール抽出: 初回抽出とDOM追加後の再抽出", asy
   expect(post13?.fieldValues.thumbnail?.raw).toBe(buildThumbUrl(13));
   expect(post13?.fieldValues.digits?.raw).toBe("13");
 });
+
+test("サービス別の監視バッジと保存通知が対象タブだけに反映される", async ({
+  context,
+  page,
+  extensionId,
+}) => {
+  const badge = async () => {
+    const worker = context
+      .serviceWorkers()
+      .find((entry) => entry.url().startsWith(`chrome-extension://${extensionId}/`));
+    if (!worker) throw new Error("拡張のワーカーが見つかりません");
+    return worker.evaluate(async () => {
+      const api = (
+        globalThis as {
+          chrome?: {
+            tabs: { query: (filter: object) => Promise<{ id: number }[]> };
+            action: { getBadgeText: (options: { tabId: number }) => Promise<string> };
+          };
+        }
+      ).chrome;
+      if (!api) throw new Error("バッジを取得できません");
+      const tabs = await api.tabs.query({});
+      return Promise.all(tabs.map(({ id }) => api.action.getBadgeText({ tabId: id })));
+    });
+  };
+  await page.route(FIXTURE_URL, (route) =>
+    route.fulfill({ contentType: "text/html", body: '<main id="feed"></main>' }),
+  );
+  const config = {
+    id: "notification-test",
+    name: "通知確認",
+    enabled: true,
+    urlPatterns: [FIXTURE_URL],
+    observeRootSelector: "#feed",
+    itemSelector: ".item",
+    uniqueKeyField: "title",
+    fieldRules: [{ name: "title", selector: ".title", type: "text" }],
+    updatedAt: new Date().toISOString(),
+  };
+  const save = async (enabled: boolean) => {
+    assertSuccess(
+      await sendRuntimeMessage<RuntimeResponse<unknown>>(context, extensionId, {
+        type: "configs/save",
+        payload: {
+          ...config,
+          notificationSettings: {
+            badge: { showMonitoringIndicator: true, showTotalSavedCount: enabled },
+            toast: { enabled, showIncrementCount: true },
+          },
+        },
+      }),
+      "通知設定の保存に失敗",
+    );
+  };
+  const addRecord = (title: string) =>
+    page.locator("#feed").evaluate((el, text) => {
+      el.innerHTML = '<article class="item"><span class="title"></span></article>';
+      el.querySelector(".title")?.append(text);
+    }, title);
+  await save(true);
+  await page.goto(FIXTURE_URL);
+  await expect.poll(badge, { timeout: E2E_BACKGROUND_SYNC_TIMEOUT_MS }).toContain("ON");
+  await addRecord("1件目");
+  const notice = page.getByText("「通知確認」のアーカイブを保存しました");
+  await expect(notice).toBeVisible({ timeout: E2E_BACKGROUND_SYNC_TIMEOUT_MS });
+  await expect(page.getByText(/新規 1 件・更新 0 件/)).toBeVisible();
+  await expect.poll(badge, { timeout: E2E_BACKGROUND_SYNC_TIMEOUT_MS }).toContain("1");
+  await save(false);
+  await page.reload();
+  await expect.poll(badge, { timeout: E2E_BACKGROUND_SYNC_TIMEOUT_MS }).toContain("ON");
+  await addRecord("2件目");
+  await expect
+    .poll(
+      async () => {
+        const response = await sendRuntimeMessage<RuntimeResponse<SearchResponseData>>(
+          context,
+          extensionId,
+          buildSearchRequest(config.id),
+        );
+        assertSuccess(response, "件数の確認に失敗");
+        return response.data.total;
+      },
+      { timeout: E2E_BACKGROUND_SYNC_TIMEOUT_MS },
+    )
+    .toBe(2);
+  await expect.poll(badge, { timeout: E2E_BACKGROUND_SYNC_TIMEOUT_MS }).toContain("ON");
+  await expect(notice).toHaveCount(0);
+  await page.goto("about:blank");
+  await expect.poll(badge, { timeout: E2E_BACKGROUND_SYNC_TIMEOUT_MS }).not.toContain("ON");
+});

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ComponentProps } from "react";
 import { useArgs } from "storybook/preview-api";
+import { expect } from "storybook/test";
 import { PopupAppView } from "./PopupAppView";
 
 type PopupAppViewStoryArgs = ComponentProps<typeof PopupAppView>;
@@ -47,6 +48,10 @@ export const Default: Story = {
 };
 
 export const Submitting: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: "メインUIを切り替える" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "設定を開く" })).toBeEnabled();
+  },
   args: {
     isSubmitting: true,
     status: "メインUIの切替を送信中...",
