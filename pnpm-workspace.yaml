@@ -4,3 +4,9 @@ onlyBuiltDependencies:
   - '@tailwindcss/oxide'
   - esbuild
   - spawn-sync
+
+# 開発ツールが古い間接依存を固定している間だけ、修正版を使う。
+overrides:
+  'shell-quote@<1.9.0': ^1.9.0
+  'tmp@<0.2.6': ^0.2.6
+  're2js@<2.8.7': ^2.8.7
