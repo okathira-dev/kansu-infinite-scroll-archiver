@@ -30,7 +30,7 @@
 ## 登録情報だけを更新する場合
 
 1. [サイトの公開手順](site.md) に沿って各ページを確認します。ストア管理アカウントの Search Console で <https://okathira.github.io/kansu-infinite-scroll-archiver/> を URL プレフィックスとして登録し、[所有権確認](https://support.google.com/webmasters/answer/9008080?hl=ja) に使ったメタタグを `site/layout.html` に残します。
-2. ストアの公式 URL の候補に正しいサイトが出たことを確認し、下表の各 URL、詳細説明、掲載画像、Privacy 欄を更新します。未配布の機能やバージョンを掲載しないでください。
+2. ストアの公式 URL の候補に正しいサイトが出たことを確認し、下表の各 URL、詳細説明、掲載画像、[プライバシー欄の文面とチェック項目](../store/chrome-web-store-privacy-ja.md) を確認して更新します。未配布の機能やバージョンを掲載しないでください。
 3. 今回は限定公開を維持します。新しい ZIP はアップロードしません。下書きに別のパッケージや意図しない変更が含まれていないことを確認し、掲載情報の変更だけを審査に提出します。
 4. 反映後は掲載ページ、サポートハブ、プライバシー欄から各リンクを開き、移管前の URL や転送への依存が残っていないことを確認します。限定公開のインストール先や管理画面の URL、拡張 ID は公開 Issue に書きません。
 
@@ -128,6 +128,7 @@ pnpm zip
 | Homepage URL | <https://okathira.github.io/kansu-infinite-scroll-archiver/> |
 | Support URL | <https://okathira.github.io/kansu-infinite-scroll-archiver/support/> |
 | Official URL | [所有権確認済みのサイト](https://developer.chrome.com/docs/webstore/cws-dashboard-listing) から <https://okathira.github.io/kansu-infinite-scroll-archiver/> を選択 |
+| Privacy | [単一目的の説明、ホスト権限の理由、リモートコード、データの使用と宣誓](../store/chrome-web-store-privacy-ja.md) |
 | Privacy Policy URL | <https://okathira.github.io/kansu-infinite-scroll-archiver/privacy/> |
 | スクリーンショット（1280×800 または 640×400 推奨など） | [best_listing](https://developer.chrome.com/docs/webstore/best_listing) を参照し枚数・サイズを満たす。 |
 
