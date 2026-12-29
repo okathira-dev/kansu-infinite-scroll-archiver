@@ -27,7 +27,12 @@ const buildDefaultQueryFromConfig = (config: ServiceConfig): Partial<SearchQuery
 };
 
 export function ArchiveBrowser({ prefer, compact }: Props) {
-  const { configs, fetchConfigs, error: configError } = useServiceConfigStore();
+  const {
+    configs,
+    fetchConfigs,
+    error: configError,
+    loading: refreshing,
+  } = useServiceConfigStore();
   const {
     query,
     result,
@@ -84,6 +89,23 @@ export function ArchiveBrowser({ prefer, compact }: Props) {
 
   const lastKeyword = useRef(query.keyword);
   useEffect(() => {
+    if (!activeConfig) return;
+    // 再取得後に消えたフィールドを検索やソートに使わない。
+    const remaining = query.targetFieldNames.filter((name) => availableFieldNames.includes(name));
+    const validSort = availableFieldNames.includes(query.sortBy);
+    if (
+      availableFieldNames.length > 0 &&
+      (!validSort || remaining.length !== query.targetFieldNames.length)
+    ) {
+      reset({
+        ...query,
+        sortBy: validSort ? query.sortBy : availableFieldNames[0],
+        targetFieldNames:
+          remaining.length || !query.targetFieldNames.length ? remaining : availableFieldNames,
+        page: 1,
+      });
+      return;
+    }
     const typing = lastKeyword.current !== query.keyword;
     lastKeyword.current = query.keyword;
     if (
@@ -99,7 +121,7 @@ export function ArchiveBrowser({ prefer, compact }: Props) {
       void search();
     }, 300);
     return () => window.clearTimeout(timerId);
-  }, [query, search]);
+  }, [activeConfig, availableFieldNames, query, reset, search]);
 
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
@@ -155,7 +177,8 @@ export function ArchiveBrowser({ prefer, compact }: Props) {
       configs={configs}
       query={query}
       result={result}
-      loading={loading}
+      loading={loading || refreshing}
+      onRefresh={() => void fetchConfigs()}
       availableFieldNames={availableFieldNames}
       onConfigChange={handleConfigChange}
       onKeywordChange={setKeyword}

@@ -81,6 +81,7 @@ const meta = {
     result: demoResult,
     loading: false,
     availableFieldNames: ["title", "author", "url"],
+    onRefresh: () => undefined,
     onConfigChange: () => undefined,
     onKeywordChange: () => undefined,
     onToggleTargetField: () => undefined,
@@ -106,6 +107,7 @@ export const Default: Story = {
         result={args.result}
         loading={args.loading}
         availableFieldNames={availableFieldNames}
+        onRefresh={args.onRefresh}
         onConfigChange={(serviceId) => {
           updateArgs({
             query: { ...query, serviceId, page: 1 },

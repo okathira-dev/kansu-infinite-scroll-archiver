@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -21,6 +22,7 @@ interface ArchiveViewProps {
   result: SearchResult;
   loading: boolean;
   availableFieldNames: string[];
+  onRefresh: () => void;
   onConfigChange: (serviceId: string) => void;
   onKeywordChange: (keyword: string) => void;
   onToggleTargetField: (fieldName: string) => void;
@@ -37,6 +39,7 @@ export function ArchiveView({
   result,
   loading,
   availableFieldNames,
+  onRefresh,
   onConfigChange,
   onKeywordChange,
   onToggleTargetField,
@@ -56,6 +59,17 @@ export function ArchiveView({
     previousPage.current = query.page;
   }, [query.page]);
   const config = configs.find((entry) => entry.id === query.serviceId);
+  const refresh = (
+    <Button
+      type="button"
+      className="shrink-0"
+      variant="outline"
+      onClick={onRefresh}
+      disabled={loading}
+    >
+      再読み込み
+    </Button>
+  );
   const pagination = {
     page: query.page,
     pageSize: query.pageSize,
@@ -75,31 +89,39 @@ export function ArchiveView({
         </p>
       )}
       {configs.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          利用可能なサービス設定がありません。Options から設定を追加してください。
-        </p>
+        <div className="space-y-2">
+          <p className="text-sm text-muted-foreground">
+            {loading
+              ? "サービス設定を取得中です。"
+              : "利用可能なサービス設定がありません。設定画面から追加してください。"}
+          </p>
+          {refresh}
+        </div>
       ) : (
         <>
           <div className="grid gap-2">
             <Label className="select-text" htmlFor="kansu-service-select">
               サービス
             </Label>
-            <Select
-              value={query.serviceId}
-              items={configs.map((config) => ({ value: config.id, label: config.name }))}
-              onValueChange={onConfigChange}
-            >
-              <SelectTrigger id="kansu-service-select" className="w-full">
-                <SelectValue placeholder="サービスを選択" />
-              </SelectTrigger>
-              <SelectContent>
-                {configs.map((config) => (
-                  <SelectItem key={config.id} value={config.id}>
-                    {config.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <div className="flex items-center gap-2">
+              <Select
+                value={query.serviceId}
+                items={configs.map((config) => ({ value: config.id, label: config.name }))}
+                onValueChange={onConfigChange}
+              >
+                <SelectTrigger id="kansu-service-select" className="min-w-0 flex-1">
+                  <SelectValue placeholder="サービスを選択" />
+                </SelectTrigger>
+                <SelectContent>
+                  {configs.map((config) => (
+                    <SelectItem key={config.id} value={config.id}>
+                      {config.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {refresh}
+            </div>
           </div>
 
           <SearchBar

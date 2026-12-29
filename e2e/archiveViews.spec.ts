@@ -73,5 +73,67 @@ test("保存データをポップアップ・独立したウィンドウ・設�
   await selectService(page, "図書館");
   await expect(page.getByRole("cell", { name: "絵本" })).toBeVisible();
   await expect(page.getByRole("cell", { name: "小説" })).toHaveCount(0);
+  const added = await sendRuntimeMessage<{ ok: boolean }>(context, extensionId, {
+    type: "records/bulkUpsert",
+    payload: {
+      records: [
+        {
+          serviceId: "b",
+          uniqueKey: "地図",
+          extractedAt: now,
+          fieldValues: { title: { raw: "地図", normalized: "地図" } },
+        },
+      ],
+    },
+  });
+  expect(added.ok).toBe(true);
+  await archive.getByRole("button", { name: "再読み込み" }).click();
+  await expect(archive.getByRole("cell", { name: "地図" })).toBeVisible();
+  await expect(archive.getByPlaceholder("キーワードを入力")).toHaveValue("図");
+  await expect(archive.getByRole("cell", { name: "絵本" })).toHaveCount(0);
+  // 開いている間に選択中の検索・ソート項目が別の名前に変わった場合も再検索する。
+  const changed = await sendRuntimeMessage<{ ok: boolean }>(context, extensionId, {
+    type: "configs/save",
+    payload: {
+      id: "b",
+      name: "図書館",
+      enabled: false,
+      updatedAt: now,
+      urlPatterns: ["https://example.org/b/*"],
+      observeRootSelector: "body",
+      itemSelector: "article",
+      uniqueKeyField: "book",
+      fieldRules: [{ name: "book", selector: "h2", type: "text" }],
+    },
+  });
+  expect(changed.ok).toBe(true);
+  const renamed = await sendRuntimeMessage<{ ok: boolean }>(context, extensionId, {
+    type: "records/bulkUpsert",
+    payload: {
+      records: [
+        {
+          serviceId: "b",
+          uniqueKey: "図録",
+          extractedAt: now,
+          fieldValues: { book: { raw: "図録", normalized: "図録" } },
+        },
+      ],
+    },
+  });
+  expect(renamed.ok).toBe(true);
+  await archive.getByRole("button", { name: "再読み込み" }).click();
+  await expect(archive.getByRole("cell", { name: "図録" })).toBeVisible();
+  await expect(archive.getByRole("cell", { name: "地図" })).toHaveCount(0);
+  await expect(archive.getByPlaceholder("キーワードを入力")).toHaveValue("図");
+
+  const deleted = await sendRuntimeMessage<{ ok: boolean }>(context, extensionId, {
+    type: "configs/delete",
+    payload: { id: "b", deleteRecords: true },
+  });
+  expect(deleted.ok).toBe(true);
+  await archive.getByRole("button", { name: "再読み込み" }).click();
+  await expect(archive.getByRole("cell", { name: "小説" })).toBeVisible();
+  await expect(archive.getByRole("cell", { name: "地図" })).toHaveCount(0);
+  await expect(archive.getByRole("cell", { name: "図録" })).toHaveCount(0);
   await archive.close();
 });
