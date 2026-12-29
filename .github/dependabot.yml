@@ -47,6 +47,7 @@ updates:
           - "@wxt-dev/*"
       playwright:
         patterns:
+          - "playwright"
           - "@playwright/test"
       vitest:
         patterns:
