@@ -16,7 +16,7 @@ test("体験用の本棚で初回と追加分の書名と表紙 URL を取り込
     [url, "tutorial/index.html"],
     [`${root}tutorial.js`, "tutorial.js"],
     [`${root}style.css`, "style.css"],
-    [`${root}favicon.png`, "favicon.png"],
+    [`${root}mark.svg`, "mark.svg"],
   ]);
   for (let i = 1; i <= 24; i++) {
     const path = `covers/${String(i).padStart(2, "0")}.webp`;

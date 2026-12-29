@@ -19,7 +19,7 @@ const covers = Array.from(
   { length: 24 },
   (_, i) => `covers/${String(i + 1).padStart(2, "0")}.webp`,
 );
-const assets = ["style.css", "favicon.png", "tutorial.js", ...covers];
+const assets = ["style.css", "mark.svg", "tutorial.js", ...covers];
 await mkdir(`${output}/covers`, { recursive: true });
 for (const file of assets) await copyFile(`site/${file}`, `${output}/${file}`);
 
