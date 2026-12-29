@@ -5,6 +5,7 @@ export interface PopupAppViewProps {
   status: string;
   isSubmitting: boolean;
   onToggleMainUi: () => void;
+  onTutorial: () => void;
   onOpenOptions: () => void;
 }
 
@@ -13,6 +14,7 @@ export function PopupAppView({
   status,
   isSubmitting,
   onToggleMainUi,
+  onTutorial,
   onOpenOptions,
 }: PopupAppViewProps) {
   return (
@@ -41,6 +43,18 @@ export function PopupAppView({
           >
             設定を開く
           </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            disabled={isSubmitting}
+            onClick={onTutorial}
+          >
+            チュートリアルを試す
+          </Button>
+          <p className="text-xs text-muted-foreground">
+            初回は体験用の設定を追加し、公式サイトの本棚を開きます。
+          </p>
           <p id="popup-status" className="text-xs text-muted-foreground" aria-live="polite">
             {status}
           </p>

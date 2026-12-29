@@ -12,7 +12,12 @@ import {
 } from "@/lib/messages";
 import { RecordRepository, ServiceConfigRepository } from "@/lib/repositories";
 
-const CONFIG_MUTATING_MESSAGE_TYPES = new Set(["configs/save", "configs/delete", "data/import"]);
+const CONFIG_MUTATING_MESSAGE_TYPES = new Set([
+  "configs/prepareTutorial",
+  "configs/save",
+  "configs/delete",
+  "data/import",
+]);
 const BADGE_BACKGROUND_COLOR = "#2563EB";
 
 const getMessageType = (message: unknown): string | null => {
