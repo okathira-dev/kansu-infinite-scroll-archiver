@@ -25,4 +25,6 @@ kansu-infinite-scroll-archiver
 画面上に表示されている内容だけを、あなたのルールに従って読み取り、端末内の IndexedDB に保存します。サイトが公開していない API を裏から呼び出すことはしません。外部サーバーへ収集データを送ることはなく、設定・抽出・検索・インポートやエクスポートは端末内で完結します。
 
 サポート:
-不具合やご要望は、GitHub のリポジトリ（https://github.com/okathira-dev/kansu-infinite-scroll-archiver）の Issues など、ストアに掲載する公式サイトやサポート先の案内に従ってご連絡ください。
+不具合の報告や機能のご要望は、GitHub Issues で受け付けています。
+https://github.com/okathira/kansu-infinite-scroll-archiver/issues
+投稿は一般公開されます。個人情報や保存したページの内容、エクスポートしたデータは掲載しないでください。

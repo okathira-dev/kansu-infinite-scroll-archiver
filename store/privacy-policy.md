@@ -1,7 +1,7 @@
 # プライバシーポリシー
 
 本ポリシーは、ブラウザ拡張機能「kansu-infinite-scroll-archiver」（以下「本拡張」）における、ユーザーデータの取り扱いを説明するものです。  
-本拡張のソースコードは [okathira-dev/kansu-infinite-scroll-archiver](https://github.com/okathira-dev/kansu-infinite-scroll-archiver) で公開されています。
+本拡張のソースコードは [okathira/kansu-infinite-scroll-archiver](https://github.com/okathira/kansu-infinite-scroll-archiver) で公開されています。
 
 ---
 
@@ -70,7 +70,9 @@
 
 本ポリシーまたは本拡張の取り扱いに関するお問い合わせは、次の GitHub の Issues から行ってください。
 
-- [https://github.com/okathira-dev/kansu-infinite-scroll-archiver/issues](https://github.com/okathira-dev/kansu-infinite-scroll-archiver/issues)
+- [https://github.com/okathira/kansu-infinite-scroll-archiver/issues](https://github.com/okathira/kansu-infinite-scroll-archiver/issues)
+
+投稿は一般公開されます。個人情報や保存したページの内容、エクスポートしたデータは掲載しないでください。
 
 ---
 
