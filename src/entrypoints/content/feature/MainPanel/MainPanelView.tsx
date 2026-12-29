@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -42,6 +43,24 @@ export function MainPanelView({
   onSortBy,
   onPageChange,
 }: MainPanelViewProps) {
+  const start = useRef<HTMLDivElement>(null);
+  const previousPage = useRef(query.page);
+  useEffect(() => {
+    const marker = start.current;
+    const scroll = marker?.closest<HTMLElement>("[data-archive-scroll]");
+    if (previousPage.current !== query.page && marker && scroll) {
+      scroll.scrollTop +=
+        marker.getBoundingClientRect().top - scroll.getBoundingClientRect().top - 12;
+    }
+    previousPage.current = query.page;
+  }, [query.page]);
+  const config = configs.find((entry) => entry.id === query.serviceId);
+  const pagination = {
+    page: query.page,
+    pageSize: query.pageSize,
+    total: result.total,
+    onPageChange,
+  };
   return (
     <FloatingPanel onClose={onRequestClose}>
       <div className="space-y-4">
@@ -55,7 +74,9 @@ export function MainPanelView({
         ) : (
           <>
             <div className="grid gap-2">
-              <Label htmlFor="kansu-service-select">サービス</Label>
+              <Label className="select-text" htmlFor="kansu-service-select">
+                サービス
+              </Label>
               <Select
                 value={query.serviceId}
                 items={configs.map((config) => ({ value: config.id, label: config.name }))}
@@ -86,7 +107,12 @@ export function MainPanelView({
 
             <Separator />
 
+            <div ref={start} className="scroll-mt-3">
+              {result.total > query.pageSize && <PaginationControls above {...pagination} />}
+            </div>
             <RecordTable
+              key={query.serviceId}
+              fieldRules={config?.fieldRules}
               records={result.records}
               fieldNames={availableFieldNames}
               sortBy={query.sortBy}
@@ -94,12 +120,7 @@ export function MainPanelView({
               onSortBy={onSortBy}
             />
 
-            <PaginationControls
-              page={query.page}
-              pageSize={query.pageSize}
-              total={result.total}
-              onPageChange={onPageChange}
-            />
+            <PaginationControls {...pagination} />
 
             {loading && <p className="text-xs text-muted-foreground">検索中...</p>}
           </>

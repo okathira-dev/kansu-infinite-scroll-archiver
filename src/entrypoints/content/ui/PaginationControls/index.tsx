@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 
 interface PaginationControlsProps {
+  above?: boolean;
   page: number;
   pageSize: number;
   total: number;
@@ -8,6 +9,7 @@ interface PaginationControlsProps {
 }
 
 export function PaginationControls({
+  above = false,
   page,
   pageSize,
   total,
@@ -16,13 +18,22 @@ export function PaginationControls({
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   return (
-    <div className="flex items-center justify-between gap-2">
-      <p className="text-xs text-muted-foreground">
-        合計 {total} 件 / {page} / {totalPages} ページ
-      </p>
+    <nav
+      aria-label={above ? "表の上のページ移動" : "表の下のページ移動"}
+      className="flex flex-wrap items-center justify-between gap-2"
+    >
+      {above ? (
+        <span className="text-xs text-muted-foreground">
+          {total} 件中 {(page - 1) * pageSize + 1}〜{Math.min(page * pageSize, total)} 件
+        </span>
+      ) : (
+        <p className="text-xs text-muted-foreground">
+          合計 {total} 件 / {page} / {totalPages} ページ
+        </p>
+      )}
       <div className="flex gap-2">
         <Button
-          id="kansu-prev-page"
+          id={above ? undefined : "kansu-prev-page"}
           type="button"
           size="sm"
           variant="outline"
@@ -32,7 +43,7 @@ export function PaginationControls({
           前へ
         </Button>
         <Button
-          id="kansu-next-page"
+          id={above ? undefined : "kansu-next-page"}
           type="button"
           size="sm"
           variant="outline"
@@ -42,6 +53,6 @@ export function PaginationControls({
           次へ
         </Button>
       </div>
-    </div>
+    </nav>
   );
 }
