@@ -1,6 +1,6 @@
 # Kansu ユビキタス言語（コンポーネント／モジュール構成）
 
-実装の細かい規約は [`.cursor/rules/kansu-agent-conventions.mdc`](../.cursor/rules/kansu-agent-conventions.mdc) を正本とする。本書は **用語と境界の辞書**（表形式）に限定する。
+コンポーネントの配置、命名と責務の境界をまとめる。見た目や操作の確認には [Storybook のガイド](storybook-ui-review.md) を参照する。
 
 ## 目的
 
@@ -28,7 +28,9 @@
 | `ComponentNameView.tsx` | 表示（props 駆動、副作用なし） |
 | `index.ts` | 公開 API の再エクスポート専用（バレル） |
 
-単一コンポーネントのみのときは従来どおり `<ComponentName>/index.tsx` を正本としてよい（`kansu-agent-conventions.mdc` の命名節）。
+単一コンポーネントは `<ComponentName>/index.tsx` に置く。複合 UI は `tabs/Tabs/index.tsx` のように親ディレクトリ内でサブコンポーネントごとに分ける。WXT の起動点には `main.tsx` を使える。
+
+通知は表示基盤と発火処理を分ける。エントリからは `@/components/ui/Toaster` の `notifySuccess`、`notifyInfo`、`notifyWarning`、`notifyError` を使い、`sonner` への依存をこの境界に閉じ込める。
 
 ## 補助原則
 

@@ -2,6 +2,16 @@
 
 本書は、Kansu の Storybook（`pnpm storybook`、既定ポート 6006）および関連実装に対するレビュー結果を集約したものです。参照基準は主に [requirements.md](./requirements.md) の `FR-30`〜`FR-33`、`FR-40`〜`FR-42` と、自動テスト（E2E / コンポーネントテスト）の担保範囲です。
 
+## ストーリーの作成と確認
+
+- [UI の境界](ubiquitous-language.md) に沿って実装と同じディレクトリに `*.stories.tsx` を配置し、原則として自動タイトルを使う。機能固有の View には `*View.stories.tsx` を置く。
+- 共有 UI とエントリ専用 UI には主要な props を操作できる Controls を用意する。統合側はモックや decorator 等で実際の利用経路を再現する。
+- `satisfies Meta<typeof Component>` で props を検査する。`children` を含む既定値は共通なら meta の args、個別なら各 Story の args に置き、render 内で補わない。デモ専用の引数はラッパーで受ける。
+- 複合 UI の各子は実際の親子構成で表示し、args を対象の子だけに渡す。比較用の兄弟要素は固定してよい。バリアントやサイズの一覧は Controls と分けて固定表示する。
+- ルート要素も実装に合わせる。たとえば Badge のリンクは `asChild` と有効なリンク先を持つアンカーを使い、Button のリンク風スタイルはボタンのまま確認する。
+- キーボード操作で名前とフォーカスが分かることを確認する。既存の `focus-visible` リングと、種別に応じた押下時の枠線・背景・縮小を合わせる。実画面では可視ラベルとの関連付けを優先する。
+- `pnpm test:storybook` でブラウザテストを実行する。
+
 ## 1. レビュー範囲
 
 ### 1.1 Storybook の収集条件

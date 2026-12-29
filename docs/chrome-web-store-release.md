@@ -66,7 +66,7 @@ pnpm zip
 ### 本リポジトリの権限・挙動（審査・Privacy 記載の参考）
 
 - Content Script は `matches: ["<all_urls>"]` で**全 URL に注入**されます（[`src/entrypoints/content/index.ts`](../src/entrypoints/content/index.ts)）。ユーザーが訪問したページの DOM を読み取り、設定に従い抽出します。
-- 現時点で **`host_permissions` は付与していません**（任意サイトへの追加のネットワーク権限は要求しない方針。Scratchpad の Phase 6 記載と整合）。
+- **`host_permissions` は付与していません**。提出前に ZIP 内の manifest と [要件](requirements.md) の NFR-21 を照合してください。
 - 抽出データは **IndexedDB にローカル保存**し、要件 **NFR-20**（外部サーバーへ送信しない）に沿った設計です。詳細は [requirements.md の 5.3](requirements.md#53-セキュリティプライバシー) を参照。
 
 ## ダッシュボードでの操作順（初回公開）
