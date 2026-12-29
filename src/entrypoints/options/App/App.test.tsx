@@ -78,6 +78,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   cleanup();
 });
 
@@ -110,9 +111,19 @@ describe("Options App", () => {
     render(<App />);
 
     await user.click(screen.getByRole("tab", { name: "アプリ設定" }));
+    // jsdom の Blob を Node.js の URL に渡さず、ダウンロードに使う内容を検証する。
+    const createUrl = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:export");
+    const revokeUrl = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
     await user.click(screen.getByRole("button", { name: "JSON をエクスポート" }));
 
     expect(exportServiceDataMock).toHaveBeenCalledWith("service-1");
+    expect(click).toHaveBeenCalledTimes(1);
+    expect(revokeUrl).toHaveBeenCalledWith("blob:export");
+    const blob = createUrl.mock.calls[0]?.[0];
+    expect.assert(blob instanceof Blob);
+    expect(blob.type).toBe("application/json");
+    expect(JSON.parse(await blob.text())).toMatchObject({ service: { id: "service-1" } });
   });
 
   it("通知設定を編集して保存できる", async () => {
