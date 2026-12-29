@@ -122,6 +122,9 @@ importers:
       lint-staged:
         specifier: ^17.7.1
         version: 17.7.1
+      markdown-it:
+        specifier: 15.0.3
+        version: 15.0.3
       markdownlint-cli2:
         specifier: ^0.25.0
         version: 0.25.0

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>{{title}}</title>
+    <link rel="canonical" href="{{url}}">
+    <link rel="icon" href="{{root}}mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="{{root}}style.css">
+  </head>
+  <body>
+    <a class="skip" href="#main">本文へ</a>
+    <header class="wrap">
+      <a class="brand" href="{{root}}"><img src="{{root}}mark.svg" width="38" height="38" alt="">Kansu</a>
+      <nav aria-label="メイン">
+        <a href="{{root}}guide/" class="nav-link">使い方</a>
+        <a href="{{root}}support/" class="nav-link">サポート</a>
+        <a href="{{root}}privacy/" class="nav-link">プライバシー</a>
+      </nav>
+    </header>
+    <main class="wrap" id="main">{{content}}</main>
+    <footer class="wrap">
+      <span>Kansu <span aria-hidden="true">／</span> 巻子</span>
+      <a href="{{root}}privacy/">プライバシーポリシー</a>
+      <a href="https://github.com/okathira/kansu-infinite-scroll-archiver">GitHub ↗</a>
+    </footer>
+  </body>
+</html>

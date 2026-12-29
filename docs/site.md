@@ -1,0 +1,16 @@
+# GitHub Pages の運用
+
+[公式サイト](https://okathira.github.io/kansu-infinite-scroll-archiver/) は GitHub Pages の標準のプロジェクト URL で配信する。独自ドメインの設定は不要。
+
+## 手元での確認
+
+1. ルートで `pnpm install --frozen-lockfile` を実行する。
+2. `pnpm site:preview` を実行し、表示されたローカル URL の `/kansu-infinite-scroll-archiver/` を開く。ファイルを変更したら再実行する。
+3. トップ、`guide/`、`support/`、`privacy/` を直接開き、スマートフォン幅での表示、問い合わせ先、ページ間の移動を確認する。
+
+## 更新と公開
+
+- 本文は `site/` 配下の各 HTML、共通部分は `site/layout.html`、見た目は `site/style.css` を編集する。ポリシーは [Markdown 原本](../store/privacy-policy.md) だけを更新する。所有権確認用のタグは公開後も共通テンプレートで維持する。
+- `pnpm site:build` がサイト内のリンクと公開対象を検査して `site-dist/` に出力する。限定公開中のストア URL、拡張 ID、設定や保存データを掲載しない。外部の解析や広告を読み込まない。
+- 初回はリポジトリの Settings → Pages → Source で GitHub Actions を指定する。PR ではビルドを検証し、main に反映されると [GitHub Pages ワークフロー](../.github/workflows/pages.yml) がサイトだけを公開する。再配信は Actions で main を指定して手動実行する。
+- 公開後はログインしていないブラウザで上記 URL を開き、HTTPS と CSS、アイコン、リンクを確認する。修正が必要な場合は原因の変更を戻す PR を作り、再デプロイする。拡張の ZIP への同梱、ストアへの提出は行わない。
