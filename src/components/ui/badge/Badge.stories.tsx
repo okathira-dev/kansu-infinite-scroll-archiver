@@ -26,7 +26,7 @@ export const Variants: Story = {
       <Badge variant="ghost">ghost</Badge>
       <Badge asChild variant="link">
         {/* biome-ignore lint/a11y/useValidAnchor: Storybook 上のプレースホルダ。実装では遷移先の実 URL を入れる */}
-        <a href="#">link</a>
+        <a href="#">バッジの使用例</a>
       </Badge>
     </div>
   ),
