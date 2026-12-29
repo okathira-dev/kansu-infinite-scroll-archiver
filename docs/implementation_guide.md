@@ -277,8 +277,8 @@ export type ResponseMessage<T = unknown> =
 
 1. 現在URLに一致する `ServiceConfig` を取得（`FR-01`）
 2. 対象設定が有効なら監視開始
-3. 初回抽出を実行（`FR-10`）
-4. 監視イベントで差分抽出を実行（`FR-11`）
+3. 監視開始直後に初回抽出を実行（`FR-10`）
+4. 初回保存中も DOM の追加を受け付け、保存完了後にまとめて再抽出する。初回と再抽出は同じ `MutationBatchProcessor` で順に実行する（`FR-11`、`FR-13`）
 
 ### 7.2. MutationObserver最適化
 

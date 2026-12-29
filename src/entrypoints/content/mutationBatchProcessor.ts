@@ -14,6 +14,11 @@ export class MutationBatchProcessor {
 
   constructor(private readonly options: MutationBatchProcessorOptions) {}
 
+  async runInitial(): Promise<void> {
+    this.pending = true;
+    await this.flush();
+  }
+
   notify(): void {
     if (this.stopped) {
       return;
@@ -33,7 +38,7 @@ export class MutationBatchProcessor {
   }
 
   private schedule(): void {
-    if (this.timerId !== null || this.stopped) {
+    if (this.timerId !== null || this.stopped || this.running) {
       return;
     }
 
@@ -48,10 +53,7 @@ export class MutationBatchProcessor {
       return;
     }
 
-    if (this.running) {
-      this.schedule();
-      return;
-    }
+    if (this.running) return;
 
     this.pending = false;
     this.running = true;

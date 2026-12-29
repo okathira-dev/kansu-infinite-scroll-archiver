@@ -207,8 +207,6 @@ export const startContentEngine = async (): Promise<void> => {
     });
   };
 
-  await flushExtraction();
-
   const batchProcessor = new MutationBatchProcessor({
     delayMs: BATCH_DELAY_MS,
     onFlush: flushExtraction,
@@ -226,4 +224,7 @@ export const startContentEngine = async (): Promise<void> => {
     window.removeEventListener("pagehide", cleanup);
   };
   window.addEventListener("pagehide", cleanup, { once: true });
+
+  // 初回保存を待つ間の DOM 追加も監視し、同じキューで順に保存する。
+  await batchProcessor.runInitial();
 };

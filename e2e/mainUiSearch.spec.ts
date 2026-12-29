@@ -169,6 +169,7 @@ test("メインUI: 前面で位置と寸法を変更し、検索・ソート・�
     .toContain("E2E Main UI Fixture Updated");
 
   await mainPanel.fillKeyword("English headline #2");
+  await expect(panel.getByText("合計 1 件", { exact: false })).toBeVisible();
   await expect(mainPanel.getPanel().getByText("English headline #2")).toBeVisible();
 
   await mainPanel.fillKeyword("");
