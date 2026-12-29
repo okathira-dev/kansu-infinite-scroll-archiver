@@ -54,16 +54,16 @@
 
 ### 2.3 Medium
 
-- **M1:** 検索対象フィールドが複数 `Button` のみで、`fieldset` / `aria-labelledby` 等のグループ化が弱い（[SearchBar.tsx](../src/entrypoints/content/ui/SearchBar.tsx)。`aria-pressed` は良い）。
-- **M2:** ソート列に `aria-sort` や昇順/降順の非視覚情報がない（[RecordTable.tsx](../src/entrypoints/content/ui/RecordTable.tsx)）。
+- **M1:** 検索対象フィールドが複数 `Button` のみで、`fieldset` / `aria-labelledby` 等のグループ化が弱い（[SearchBar.tsx](../src/components/archive/SearchBar/index.tsx)。`aria-pressed` は良い）。
+- **M2:** ソート列に `aria-sort` や昇順/降順の非視覚情報がない（[RecordTable.tsx](../src/components/archive/RecordTable/index.tsx)）。
 - **M3:** 状態分岐の Story が薄い（`loading` / `error` / 多行テーブル等）。[MainPanel.stories.tsx](../src/entrypoints/content/ui/MainPanel.stories.tsx) は `Default` のみ。Options も `Empty` / `WithConfigs` のみ。
 - **M4:** Dialog 閉じる操作の SR 文言が英語（`Close`）（[dialog.tsx](../src/components/ui/dialog.tsx) の `sr-only`、`DialogFooter` の `showCloseButton` も英語）。
 - **M5:** Pagination の `aria-label` が英語（[pagination.tsx](../src/components/ui/pagination.tsx)）。日本語 UI と混在。
 
 ### 2.4 Low
 
-- **L1:** `total === 0` でも「1 / 1 ページ」表示で文言の納得感に余地（[PaginationControls.tsx](../src/entrypoints/content/ui/PaginationControls.tsx)）。
-- **L2:** 検索入力の `autoFocus` がオーバーレイでホストのフォーカスを奪う可能性（[SearchBar.tsx](../src/entrypoints/content/ui/SearchBar.tsx)）。
+- **L1:** `total === 0` でも「1 / 1 ページ」表示で文言の納得感に余地（[PaginationControls.tsx](../src/components/archive/PaginationControls/index.tsx)）。
+- **L2:** 検索入力の `autoFocus` がオーバーレイでホストのフォーカスを奪う可能性（[SearchBar.tsx](../src/components/archive/SearchBar/index.tsx)）。
 - **L3:** Options「アプリ設定」タブはプレースホルダーのみ（[options/App.tsx](../src/entrypoints/options/App.tsx)）。
 - **L4:** Radix のモーダル／フォーカストラップがホスト `body` に与える副作用（Options の Dialog 等）。**Select UI（`src/components/ui/select`）は Base UI に一本化されているため**、その経路での Radix body 副作用は想定しない。
 - **L5:** トーストに技術エラー文字列を連結（MainPanel / Options の `toast.error`）。

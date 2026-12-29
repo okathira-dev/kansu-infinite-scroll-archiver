@@ -2,6 +2,7 @@
  * Options 画面本体。アプリ設定タブの JSON インポート/エクスポートはファイル I/O をクライアントで行い、IndexedDB 更新は Background へ委譲する（Phase 5）。
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ArchiveBrowser } from "@/components/archive/ArchiveBrowser";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -365,6 +366,7 @@ function App() {
         <Tabs value={mainTab} onValueChange={setMainTab}>
           <TabsList>
             <TabsTrigger value="services">サービス設定</TabsTrigger>
+            <TabsTrigger value="archive">保存データ</TabsTrigger>
             <TabsTrigger value="storage">ストレージ</TabsTrigger>
             <TabsTrigger value="global">アプリ設定</TabsTrigger>
           </TabsList>
@@ -377,6 +379,15 @@ function App() {
               onEditConfig={handleEditConfig}
               onRequestDeleteConfig={setDeleteDialogConfigId}
             />
+          </TabsContent>
+
+          <TabsContent value="archive">
+            <div
+              className="rounded-xl border bg-card p-4 overflow-auto max-h-[calc(100vh-12rem)]"
+              data-archive-scroll=""
+            >
+              <ArchiveBrowser />
+            </div>
           </TabsContent>
 
           <TabsContent value="storage" className="space-y-4">
