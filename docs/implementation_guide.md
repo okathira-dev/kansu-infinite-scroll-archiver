@@ -427,3 +427,7 @@ export type ResponseMessage<T = unknown> =
 - [MDN: Intl.Collator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Collator)
 - [Playwright: Chrome extensions](https://playwright.dev/docs/chrome-extensions)
 - [Dexie: Table.bulkPut()](https://dexie.org/docs/Table/Table.bulkPut())
+
+## ページ内のフローティングパネル
+
+Shadow DOM 内の手動ポップオーバーでパネルと Select の描画先を同じトップレイヤーに置く。ポップオーバー自体は寸法を持たず、外側のクリックはホストページへ届く。パネルのヘッダーと操作辺はスクロール領域から分離する。位置と寸法は開いている間だけ保持し、画面のリサイズ時に表示範囲へ収める。

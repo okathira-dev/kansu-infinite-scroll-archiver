@@ -11,12 +11,70 @@
 @import "@/assets/tailwind.css";
 @import "sonner/dist/styles.css";
 
+#kansu-layer {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 2147483647;
+  margin: 0;
+  border: none;
+  padding: 0;
+  width: 0;
+  height: 0;
+  background: transparent;
+  overflow: visible;
+}
+
 #kansu-main-panel {
   position: fixed;
-  top: 16px;
-  right: 16px;
-  /* z-index: 2147483647; */
-  width: min(92vw, 720px);
-  max-height: calc(100vh - 32px);
-  overflow: auto;
+  box-sizing: border-box;
+}
+
+#kansu-main-panel [data-handle] {
+  touch-action: none;
+  user-select: none;
+}
+
+#kansu-main-panel [data-handle]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.kansu-resize {
+  position: absolute;
+}
+
+.kansu-resize:is([data-handle="left"], [data-handle="right"]) {
+  inset-block: 8px;
+  width: 10px;
+  cursor: ew-resize;
+}
+
+.kansu-resize:is([data-handle="top"], [data-handle="bottom"]) {
+  inset-inline: 8px;
+  height: 10px;
+  cursor: ns-resize;
+}
+
+.kansu-resize[data-handle="left"] {
+  left: -3px;
+}
+.kansu-resize[data-handle="right"] {
+  right: -3px;
+}
+.kansu-resize[data-handle="top"] {
+  top: -3px;
+}
+.kansu-resize[data-handle="bottom"] {
+  bottom: -3px;
+}
+.kansu-resize[data-handle="corner"] {
+  right: 2px;
+  bottom: 2px;
+  width: 16px;
+  height: 16px;
+  border-bottom: 4px double currentColor;
+  border-right: 4px double currentColor;
+  border-bottom-right-radius: 8px;
+  color: var(--muted-foreground);
+  cursor: nwse-resize;
 }
