@@ -2,6 +2,8 @@
 
 Kansu は、無限スクロール型ページからデータを抽出し、ローカル（IndexedDB）に保存して検索・整理するブラウザ拡張機能です。
 
+[公式サイト](https://okathira.github.io/kansu-infinite-scroll-archiver/) ・ [使い方](https://okathira.github.io/kansu-infinite-scroll-archiver/guide/) ・ [サイトの更新手順](docs/site.md)
+
 ## できること
 
 - ユーザー定義ルール（CSS セレクタ等）に基づくデータ抽出
