@@ -33,6 +33,7 @@ web-ext.config.ts
 
 # Storybook（`pnpm build-storybook` の出力）
 /storybook-static/
+/.storybook/storybook.lock
 
 # Vitest（カバレッジを有効にしたときの出力先の例）
 /coverage/
