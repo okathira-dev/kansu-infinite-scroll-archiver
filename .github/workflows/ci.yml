@@ -17,7 +17,7 @@ concurrency:
 jobs:
   ci:
     timeout-minutes: 20
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
 
     steps:
       - name: Checkout code
@@ -49,7 +49,7 @@ jobs:
   e2e:
     needs: ci
     timeout-minutes: 60
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
 
     steps:
       - name: Checkout code
@@ -64,8 +64,8 @@ jobs:
           name: extension-build
           path: .output/
 
-      - name: Install Playwright Browsers
-        run: pnpm exec playwright install --with-deps
+      - name: Install Chromium
+        run: pnpm exec playwright install chromium --with-deps
 
       - name: Run E2E tests
         # ビルド成果物は直前ジョブのアーティファクト。`pnpm e2e` は毎回 build するため二重化を避ける。
