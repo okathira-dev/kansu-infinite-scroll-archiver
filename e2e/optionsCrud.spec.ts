@@ -111,3 +111,30 @@ test("Options: JSON のエクスポートとインポートができる", async 
   await options.openServiceSettingsTab();
   await expect(page.getByText(serviceName)).toBeVisible();
 });
+
+test("抽出方法の説明と正規表現欄が選択に連動し、追加した項目を削除できる", async ({
+  page,
+  extensionId,
+}) => {
+  const options = await openOptionsPage(page, extensionId);
+  await options.clickNewConfig();
+  const editor = page.getByRole("region", { name: "抽出フィールド" });
+  await editor.getByRole("button", { name: "フィールドを追加" }).click();
+  const second = editor.getByRole("group", { name: "フィールド 2", exact: true });
+  await expect(second.getByText(/選択した要素の文字/)).toBeVisible();
+  await second.getByLabel("フィールド名").fill("価格");
+  for (const [name, help] of [
+    ["リンク URL", "href"],
+    ["画像 URL", "src"],
+    ["正規表現", "一致した部分"],
+  ] as const) {
+    await second.getByLabel("抽出方法").click();
+    await page.getByRole("option", { name, exact: true }).click();
+    await expect(second.getByText(help, { exact: false })).toBeVisible();
+  }
+  await second.getByLabel("正規表現パターン").fill("([0-9]+)円");
+  await expect(second.getByLabel("フィールド名")).toHaveValue("価格");
+  await second.getByRole("button", { name: "このフィールドを削除" }).click();
+  await expect(second).toHaveCount(0);
+  await expect(editor.getByRole("button", { name: "このフィールドを削除" })).toBeDisabled();
+});

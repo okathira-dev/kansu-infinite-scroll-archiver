@@ -25,8 +25,9 @@ export async function openOptionsPage(page: Page, extensionId: string) {
       await page.fill("#config-url-patterns", params.urlPatternsText);
       await page.fill("#config-observe-root", params.observeRootSelector);
       await page.fill("#config-item-selector", params.itemSelector);
-      await page.fill("input[aria-label='field-name-1']", params.fieldName);
-      await page.fill("input[aria-label='field-selector-1']", params.fieldSelector);
+      const firstRule = page.getByRole("group", { name: "フィールド 1", exact: true });
+      await firstRule.getByLabel("フィールド名").fill(params.fieldName);
+      await firstRule.getByLabel("CSS セレクター").fill(params.fieldSelector);
       await page.click("#config-unique-key");
       await page.waitForSelector("[data-slot='select-content']:visible", {
         timeout: E2E_STEP_TIMEOUT_MS,
