@@ -32,10 +32,18 @@ let count = 0;
 function addBatch() {
   const fragment = document.createDocumentFragment();
   for (let i = 0; i < 12; i++) {
-    const [title, genre] = books[count % books.length];
+    const index = count % books.length;
+    const [title, genre] = books[index];
     const volume = Math.floor(count / books.length) + 1;
     const article = document.createElement("article");
     article.className = "volume";
+    const cover = document.createElement("img");
+    cover.className = "cover";
+    cover.width = 250;
+    cover.height = 250;
+    cover.alt = `『${title}』の表紙`;
+    cover.src = `../covers/${String(index + 1).padStart(2, "0")}.webp`;
+    article.append(cover);
     for (const [tag, name, value] of [
       ["span", "number", String(count + 1).padStart(3, "0")],
       ["h3", "title", volume === 1 ? title : `${title} 第${volume}巻`],
