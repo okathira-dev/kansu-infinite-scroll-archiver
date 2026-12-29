@@ -6,7 +6,7 @@ import { openPopup } from "./pages/popup";
 const root = "https://okathira.github.io/kansu-infinite-scroll-archiver/";
 const url = `${root}tutorial/`;
 
-test("体験用の本棚で初回と追加分の書名と表紙 URL を取り込める", async ({
+test("体験開始で本棚だけの設定を追加し、初回とスクロール後の書名を検索できる", async ({
   context,
   page,
   extensionId,
@@ -16,14 +16,9 @@ test("体験用の本棚で初回と追加分の書名と表紙 URL を取り込
     [url, "tutorial/index.html"],
     [`${root}tutorial.js`, "tutorial.js"],
     [`${root}style.css`, "style.css"],
-    [`${root}favicon.png`, "favicon.png"],
+    [`${root}mark.svg`, "mark.svg"],
   ]);
-  for (let i = 1; i <= 24; i++) {
-    const path = `covers/${String(i).padStart(2, "0")}.webp`;
-    files.set(root + path, path);
-  }
   const unexpected: string[] = [];
-  let coverRequests = 0;
   await context.route(/^https?:/, async (route) => {
     const request = route.request();
     const file = files.get(request.url());
@@ -32,7 +27,6 @@ test("体験用の本棚で初回と追加分の書名と表紙 URL を取り込
       await route.abort();
       return;
     }
-    if (file.startsWith("covers/")) coverRequests++;
     await route.fulfill({ path: `site-dist/${file}` });
   });
   await openPopup(page, extensionId);
@@ -53,10 +47,7 @@ test("体験用の本棚で初回と追加分の書名と表紙 URL を取り込
   const search = async (keyword = "") => {
     const result = await sendRuntimeMessage<{
       ok: boolean;
-      data: {
-        total: number;
-        records: { uniqueKey: string; fieldValues: { 表紙: { raw: string } } }[];
-      };
+      data: { total: number; records: { uniqueKey: string }[] };
     }>(context, extensionId, {
       type: "records/search",
       payload: {
@@ -77,16 +68,6 @@ test("体験用の本棚で初回と追加分の書名と表紙 URL を取り込
   await shelf.locator("#more").scrollIntoViewIfNeeded();
   await expect(shelf.locator(".volume")).toHaveCount(24);
   await expect.poll(async () => (await search()).total, sync).toBe(24);
-  const covers = shelf.locator("img.cover");
-  await expect(covers).toHaveCount(24);
-  await covers.evaluateAll((images) =>
-    Promise.all(images.map((img) => (img as HTMLImageElement).decode())),
-  );
-  const urls = await covers.evaluateAll((images) =>
-    images.map((img) => (img as HTMLImageElement).src),
-  );
-  expect(new Set(urls).size).toBe(24);
-  expect((await search()).records.map((record) => record.fieldValues.表紙.raw)).toEqual(urls);
   expect((await search("海")).records.map((record) => record.uniqueKey)).toEqual([
     "001",
     "002",
@@ -95,11 +76,5 @@ test("体験用の本棚で初回と追加分の書名と表紙 URL を取り込
     "017",
     "023",
   ]);
-  await page.locator("#toggle-main-ui").click();
-  const panel = shelf.locator("#kansu-main-panel");
-  await panel.getByPlaceholder("キーワードを入力").fill("海");
-  await expect(panel.locator("canvas")).toHaveCount(6);
-  await expect(panel.getByRole("img", { name: "『海と雲のあいだ』の表紙" })).toBeVisible();
-  expect(coverRequests).toBe(24);
   expect(unexpected).toEqual([]);
 });

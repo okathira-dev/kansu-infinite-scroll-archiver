@@ -14,7 +14,6 @@ export const createTutorialConfig = (): ServiceConfig => ({
     { name: "番号", selector: ".number", type: "text" },
     { name: "書名", selector: ".title", type: "text" },
     { name: "分類", selector: ".genre", type: "text" },
-    { name: "表紙", selector: "img.cover", type: "imageUrl" },
   ],
   enabled: true,
   updatedAt: new Date().toISOString(),
