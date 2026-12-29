@@ -44,6 +44,7 @@ import type { ServiceConfig, ServiceNotificationSettings } from "@/lib/types";
 import { resolveServiceNotificationSettings, validateServiceConfig } from "@/lib/types";
 import { DataTransferSectionView } from "../feature/DataTransferSection";
 import { type EditableFieldRule, FieldRulesEditor } from "../feature/FieldRulesEditor";
+import { NotificationSettingsView } from "../feature/NotificationSettingsView";
 import { ServiceConfigsSectionView } from "../feature/ServiceConfigsSection";
 import { StorageOverviewSectionView } from "../feature/StorageOverviewSection";
 
@@ -546,94 +547,12 @@ function App() {
 
                   <Separator />
 
-                  <div className="space-y-3">
-                    <h3 className="text-sm font-medium">通知設定</h3>
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <div className="flex items-center gap-2">
-                        <Switch
-                          id="config-badge-monitoring"
-                          checked={editor.notificationSettings.badge.showMonitoringIndicator}
-                          onCheckedChange={(checked) =>
-                            setEditor((previous) => ({
-                              ...previous,
-                              notificationSettings: {
-                                ...previous.notificationSettings,
-                                badge: {
-                                  ...previous.notificationSettings.badge,
-                                  showMonitoringIndicator: checked,
-                                },
-                              },
-                            }))
-                          }
-                        />
-                        <Label htmlFor="config-badge-monitoring">
-                          監視中の ON インジケータをバッジ表示
-                        </Label>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Switch
-                          id="config-badge-total"
-                          checked={editor.notificationSettings.badge.showTotalSavedCount}
-                          onCheckedChange={(checked) =>
-                            setEditor((previous) => ({
-                              ...previous,
-                              notificationSettings: {
-                                ...previous.notificationSettings,
-                                badge: {
-                                  ...previous.notificationSettings.badge,
-                                  showTotalSavedCount: checked,
-                                },
-                              },
-                            }))
-                          }
-                        />
-                        <Label htmlFor="config-badge-total">保存合計件数をバッジ表示</Label>
-                      </div>
-                    </div>
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <div className="flex items-center gap-2">
-                        <Switch
-                          id="config-toast-enabled"
-                          checked={editor.notificationSettings.toast.enabled}
-                          onCheckedChange={(checked) =>
-                            setEditor((previous) => ({
-                              ...previous,
-                              notificationSettings: {
-                                ...previous.notificationSettings,
-                                toast: {
-                                  ...previous.notificationSettings.toast,
-                                  enabled: checked,
-                                },
-                              },
-                            }))
-                          }
-                        />
-                        <Label htmlFor="config-toast-enabled">保存時トーストを表示</Label>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Switch
-                          id="config-toast-increment"
-                          checked={editor.notificationSettings.toast.showIncrementCount}
-                          onCheckedChange={(checked) =>
-                            setEditor((previous) => ({
-                              ...previous,
-                              notificationSettings: {
-                                ...previous.notificationSettings,
-                                toast: {
-                                  ...previous.notificationSettings.toast,
-                                  showIncrementCount: checked,
-                                },
-                              },
-                            }))
-                          }
-                          disabled={!editor.notificationSettings.toast.enabled}
-                        />
-                        <Label htmlFor="config-toast-increment">
-                          今回の内訳（新規・更新）を表示
-                        </Label>
-                      </div>
-                    </div>
-                  </div>
+                  <NotificationSettingsView
+                    value={editor.notificationSettings}
+                    onChange={(notificationSettings) =>
+                      setEditor((previous) => ({ ...previous, notificationSettings }))
+                    }
+                  />
 
                   <Separator />
 

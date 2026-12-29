@@ -265,6 +265,12 @@ export type ResponseMessage<T = unknown> =
 - 返却値は必ずシリアライズ可能なJSONに限定する
 - 検証失敗時は `VALIDATION_ERROR` を返し、`details` に検証エラー配列（`field`, `message`）を含める
 
+### 体験用の設定
+
+ポップアップの「チュートリアルを試す」で `configs/prepareTutorial` を送る。初回だけ IndexedDB の同一トランザクションで確認・登録し、完了後に固定 URL のタブを開く。インストールや更新に伴う自動遷移は行わない。同じ ID が無効または別 URL の場合は設定の確認を案内する。体験用の設定も通常のサービスと同様に編集・削除できる。
+
+体験ページは架空の本をローカルで生成する。拡張は通常の DOM 抽出経路だけを使い、設定や保存データをページに渡さない。
+
 ## 7. 抽出エンジン設計（Content Script）
 
 ### 7.1. 起動シーケンス
@@ -427,3 +433,7 @@ export type ResponseMessage<T = unknown> =
 - [MDN: Intl.Collator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Collator)
 - [Playwright: Chrome extensions](https://playwright.dev/docs/chrome-extensions)
 - [Dexie: Table.bulkPut()](https://dexie.org/docs/Table/Table.bulkPut())
+
+## ページ内のフローティングパネル
+
+Shadow DOM 内の手動ポップオーバーでパネルと Select の描画先を同じトップレイヤーに置く。ポップオーバー自体は寸法を持たず、外側のクリックはホストページへ届く。パネルのヘッダーと操作辺はスクロール領域から分離する。位置と寸法は開いている間だけ保持し、画面のリサイズ時に表示範囲へ収める。

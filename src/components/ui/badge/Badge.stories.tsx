@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect } from "storybook/test";
 import { Badge } from "./index";
 
 const meta = {
@@ -24,10 +25,22 @@ export const Variants: Story = {
       <Badge variant="destructive">destructive</Badge>
       <Badge variant="outline">outline</Badge>
       <Badge variant="ghost">ghost</Badge>
-      <Badge asChild variant="link">
-        {/* biome-ignore lint/a11y/useValidAnchor: Storybook 上のプレースホルダ。実装では遷移先の実 URL を入れる */}
-        <a href="#">バッジの使用例</a>
-      </Badge>
     </div>
   ),
+};
+
+export const Link: Story = {
+  render: () => (
+    <Badge asChild variant="link">
+      <a href="https://github.com/okathira/kansu-infinite-scroll-archiver">Kansu のソースコード</a>
+    </Badge>
+  ),
+  play: async ({ canvas }) => {
+    const link = canvas.getByRole("link", { name: "Kansu のソースコード" });
+    await expect(link).toHaveAttribute("data-variant", "link");
+    await expect(link).toHaveAttribute(
+      "href",
+      "https://github.com/okathira/kansu-infinite-scroll-archiver",
+    );
+  },
 };

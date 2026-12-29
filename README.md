@@ -2,6 +2,8 @@
 
 Kansu は、無限スクロール型ページからデータを抽出し、ローカル（IndexedDB）に保存して検索・整理するブラウザ拡張機能です。
 
+[公式サイト](https://okathira.github.io/kansu-infinite-scroll-archiver/) ・ [使い方](https://okathira.github.io/kansu-infinite-scroll-archiver/guide/) ・ [サイトの更新手順](docs/site.md)
+
 ## できること
 
 - ユーザー定義ルール（CSS セレクタ等）に基づくデータ抽出
@@ -78,7 +80,8 @@ pnpm dev
 
 ## ドキュメント
 
-- [プライバシーポリシー](store/privacy-policy.md)（Chrome Web Store 提出時は [GitHub 上の表示 URL](https://github.com/okathira/kansu-infinite-scroll-archiver/blob/main/store/privacy-policy.md) をポリシー URL に指定可能）
+- ストアの公式 URL とホームページは [公式サイト](https://okathira.github.io/kansu-infinite-scroll-archiver/)、問い合わせ先は [サポート](https://okathira.github.io/kansu-infinite-scroll-archiver/support/)、Privacy 欄は [プライバシーポリシー](https://okathira.github.io/kansu-infinite-scroll-archiver/privacy/) を指定します。
+- [ポリシーの原本](store/privacy-policy.md) ・ [ストアの提出手順](docs/chrome-web-store-release.md)
 - [要件定義](docs/requirements.md)
 - [実装計画](docs/implementation_plan.md)
 - [実装ガイド](docs/implementation_guide.md)
