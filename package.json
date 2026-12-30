@@ -91,7 +91,7 @@
     "husky": "^9.1.7",
     "jsdom": "^31.3.0",
     "lint-staged": "^17.7.1",
-    "markdown-it": "15.0.3",
+    "markdown-it": "15.2.2",
     "markdownlint-cli2": "^0.25.0",
     "playwright": "^1.66.1",
     "storybook": "^11.1.0",
