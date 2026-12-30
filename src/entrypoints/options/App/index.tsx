@@ -284,7 +284,6 @@ function App() {
         : "設定を削除しました",
     );
     setDeleteDialogConfigId(null);
-    setDeleteRecords(false);
   };
 
   /** `data/export` → ローカル JSON ダウンロード（`FR-40`）。 */
@@ -361,7 +360,10 @@ function App() {
               configs={sortedConfigs}
               onCreateConfig={handleNewConfig}
               onEditConfig={handleEditConfig}
-              onRequestDeleteConfig={setDeleteDialogConfigId}
+              onRequestDeleteConfig={(id) => {
+                setDeleteRecords(false);
+                setDeleteDialogConfigId(id);
+              }}
             />
           </TabsContent>
 
