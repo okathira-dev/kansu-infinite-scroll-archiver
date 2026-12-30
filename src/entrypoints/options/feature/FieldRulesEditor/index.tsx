@@ -23,12 +23,12 @@ const types = {
   },
   imageUrl: {
     label: "画像 URL",
-    help: "画像の src を絶対 URL に変換して保存します。画像本体は保存しません。",
+    help: "画像の src を絶対 URL に変換して保存します。画像そのものは保存しません。",
     example: "img.thumbnail",
   },
   regex: {
     label: "正規表現",
-    help: "要素の文字から最初に一致した部分を保存します。最初の括弧で囲んだグループが一致した場合はその内容を使います。",
+    help: "要素の文字列のうち、正規表現に最初に一致した部分を保存します。最初のキャプチャグループに一致する文字列があれば、その部分だけを保存します。",
     example: ".price",
   },
 } satisfies Record<FieldType, { label: string; help: string; example: string }>;
@@ -45,7 +45,7 @@ export function FieldRulesEditor({ rules, onChange, onAdd }: Props) {
     <section className="space-y-3" aria-label="抽出フィールド">
       <h3 className="text-sm font-semibold">抽出フィールド</h3>
       <p className="text-sm text-muted-foreground">
-        1 件のアイテムの中から保存する情報を指定します。フィールド名は検索結果の列名になります。
+        一覧の各項目から何を保存するかを指定します。フィールド名は検索結果の列名になります。
       </p>
       {rules.map((rule, index) => {
         const id = `rule-${rule.uid}`;

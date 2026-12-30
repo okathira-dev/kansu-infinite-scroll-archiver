@@ -91,7 +91,7 @@ const notifyConfigsUpdated = async (): Promise<void> => {
         }),
     );
   } catch (error) {
-    console.warn("Kansu: 設定更新通知のブロードキャストに失敗しました", error);
+    console.warn("Kansu: 設定の変更を通知できませんでした", error);
   }
 };
 

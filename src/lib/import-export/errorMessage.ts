@@ -57,13 +57,13 @@ export const getImportExportErrorMessage = (error: unknown): string => {
       case "UNSUPPORTED_SCHEMA_VERSION":
         return unsupportedVersionMessage;
       case "SERVICE_NOT_FOUND":
-        return "対象サービスが見つかりません。設定一覧を更新して再試行してください。";
+        return "対象のサービスが見つかりません。設定一覧を更新して、もう一度お試しください。";
       case "VALIDATION_ERROR": {
         const issues = extractValidationIssues(error.details);
         if (issues.length > 0) {
           return getValidationIssueMessage(issues);
         }
-        return "入力値が不正です。インポートファイルの内容を確認してください。";
+        return "ファイルの内容に誤りがあります。取り込むデータを確認してください。";
       }
       case "INTERNAL_ERROR":
         return "内部エラーが発生しました。しばらくしてから再試行してください。";

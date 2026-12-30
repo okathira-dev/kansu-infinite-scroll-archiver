@@ -18,11 +18,13 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   play: async ({ canvas, userEvent }) => {
-    const toggle = canvas.getByRole("switch", { name: "保存時トーストを表示" });
+    const toggle = canvas.getByRole("switch", { name: "保存したときに通知を表示する" });
     const detail = canvas.getByRole("switch", { name: /今回の内訳/ });
     await userEvent.click(toggle);
     await waitFor(() => expect(detail).toBeDisabled());
-    await expect(canvas.getByRole("switch", { name: "保存合計件数をバッジ表示" })).toBeChecked();
+    await expect(
+      canvas.getByRole("switch", { name: "保存した合計件数をバッジに表示する" }),
+    ).toBeChecked();
     await userEvent.click(toggle);
     await waitFor(() => expect(detail).toBeEnabled());
     await expect(detail).toBeChecked();

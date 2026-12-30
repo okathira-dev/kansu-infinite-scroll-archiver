@@ -1,7 +1,6 @@
 # WXT 開発モードのデバッグ・動作確認
 
-本書は [WXT](https://wxt.dev/) の公式ドキュメントに沿って、`pnpm dev` での開発・デバッグ手順をまとめたものです。  
-Kansu 固有として、**Manifest V3 の Service Worker** と **IndexedDB（Dexie）** の確認ポイントも記載します。
+[WXT](https://wxt.dev/) の公式ドキュメントに沿って、`pnpm dev` で Kansu を起動し、デバッグする手順を説明します。Manifest V3 の Service Worker と IndexedDB（Dexie）で何を確認するかも紹介します。
 
 ## 公式ドキュメント（参照先）
 
@@ -13,19 +12,17 @@ Kansu 固有として、**Manifest V3 の Service Worker** と **IndexedDB（Dex
 
 ## 前提と起動
 
-- Node.js / pnpm は [README.md](../README.md) の前提に従う。
-- 開発モード起動:
+[README.md](../README.md) に従って Node.js と pnpm を用意し、次のコマンドで開発モードを起動します。
 
 ```bash
 pnpm dev
 ```
 
-公式の説明どおり、WXT は [web-ext](https://www.npmjs.com/package/web-ext) 経由でブラウザを開き、拡張を読み込んだ状態で起動します。  
-Firefox で fixture 付き起動を試す場合は `pnpm dev:firefox`。拡張だけ起動したい場合は `pnpm dev:extension` / `pnpm dev:extension:firefox` を使う。
+WXT は [web-ext](https://www.npmjs.com/package/web-ext) を使い、拡張機能を読み込んだ状態でブラウザを起動します。Firefox でテストページも開くには `pnpm dev:firefox` を使います。拡張機能だけを起動する場合は `pnpm dev:extension` または `pnpm dev:extension:firefox` を実行します。
 
 ### CLI オプション（公式）
 
-`wxt --help` で一覧確認できます。例:
+主なオプションを紹介します。一覧は `wxt --help` で確認できます。
 
 - `-b, --browser <browser>` … ブラウザ指定（`chrome` / `firefox` / `edge` 等）
 - `--debug` … デバッグモード
@@ -55,7 +52,7 @@ Kansu の Background は `src/entrypoints/background.ts` で、**`runtime.onMess
 
 1. `chrome://extensions` を開く。
 2. 「デベロッパーモード」を有効にする。
-3. 当該拡張の **「Service Worker」**（または「バックグラウンド ページ」表記がない場合はリンク名は環境依存）をクリックし、**DevTools を開く**。
+3. Kansu の「Service Worker」をクリックし、DevTools を開く。環境によっては「バックグラウンド ページ」など別の名前で表示される。
 
 ### 確認したいこと
 
@@ -75,7 +72,7 @@ Service Worker の DevTools コンソールから自分自身に `sendMessage` �
 - Kansu では `runtime.onMessage` の受信口を `src/entrypoints/background.ts` の Service Worker に集約しているため、**Service Worker 自身から送ると受信側が存在しない**状態になりえます。
 - 参照: [chrome.runtime.sendMessage()](https://developer.chrome.com/docs/extensions/reference/api/runtime#method-sendMessage)
 
-検証用に、パース済みペイロードで `sendMessage` する例（型・プロパティ名は `src/lib/messages/contracts.ts` と一致させる）:
+次の例では、検証のためにパース済みのペイロードを `sendMessage` で送ります。型とプロパティ名は `src/lib/messages/contracts.ts` に合わせます。
 
 ```js
 chrome.runtime.sendMessage(
@@ -102,37 +99,39 @@ Service Worker 側は **受信ログ・例外確認**のためにコンソール
 | 項目 | 内容 |
 | --- | --- |
 | エントリ | `src/entrypoints/content/index.ts`（`matches: ["<all_urls>"]`） |
-| 本体 | `src/entrypoints/content/engine.ts` の `startContentEngine()` |
+| 本体 | `src/entrypoints/content/engine.ts` の `createContentEngine()` |
 | 補助 | URL 一致（`urlPatternMatcher.ts`）、抽出（`fieldExtractor.ts` / `recordExtractor.ts`）、mutation バッチ（`mutationBatchProcessor.ts`）、検索用文字列（`textNormalization.ts`） |
 
-ページを開き拡張が有効なら、**開発者がコンソールに何も打たなくても** Content Script が起動し、下記のとおり `configs/list` や `records/bulkUpsert` をコードから送る。挙動を追うときはログ・IndexedDB・Service Worker のコンソールを見る。メッセージ経路やペイロードだけ切り分けたいときは、上文「メッセージの手動テスト（Popup / Content / Options のコンソール）」と同様に、開発者が Popup や Content script コンテキストで `chrome.runtime.sendMessage(...)` をコンソールに貼って実行する。設定の投入は別項の `configs/save` 例のとおり手動送信する。
+拡張機能が有効な状態でページを開くと、Content Script が自動で起動する。通常はコンソールに何も入力する必要はない。`configs/list` や `records/bulkUpsert` の処理は、ログ、IndexedDB、Service Worker のコンソールで確認できる。
+
+メッセージの経路やペイロードだけを調べる場合は、上の「メッセージの手動テスト」に従い、Popup や Content Script のコンソールから `chrome.runtime.sendMessage(...)` を実行する。手動で設定を追加するには、後述の `configs/save` の例を使う。
 
 ### 通常動作の流れ
 
 次の番号付きは、**拡張（Content Script / Background）がページ読み込みから自動で行う処理**の順である。ここに出てくる `sendMessage` はいずれもコードが実行するもので、開発者がコンソールに打つ必要はない。
 
-1. Content Script が注入され、`index.ts` の `main` が `startContentEngine()` を呼ぶ。
-2. `engine.ts` 内で **`browser.runtime.sendMessage({ type: "configs/list" })`** が実行され、Background（`MessageRouter`）が IndexedDB から設定一覧を返す。
-3. 返った一覧から、**`enabled === true` かつ `urlPatterns` が現在の `location.href` に一致する**最初の 1 件だけを採用する。該当がなければ **何もしない**（コンソールにも出さない）。
+1. Content Script が注入されると、`index.ts` の `main` が `createContentEngine()` で抽出エンジンを作り、`engine.refresh()` を呼ぶ。
+2. `engine.ts` が `browser.runtime.sendMessage({ type: "configs/list" })` を実行し、Background（`MessageRouter`）が IndexedDB から設定一覧を取得して返す。
+3. `enabled === true` で、かつ `urlPatterns` が現在の `location.href` に一致する最初の1件を使う。該当する設定がなければ、コンソールに何も出力せずに処理を終える。
 4. `observeRootSelector` でルート要素を解決できなければ **`Kansu: 監視ルートが見つかりません`** を警告して終了する。
 5. ルート配下の `itemSelector` からアイテムを列挙し、各 `FieldRule` で値を取り出す。`uniqueKeyField` が空のアイテムは保存対象から除外する。
-6. 抽出結果が 1 件以上あれば、コードから **`records/bulkUpsert`** を送る。DOM 変更は `MutationObserver` で受け、**約 200ms の遅延でまとめて**再抽出する（高頻度 mutation の過剰実行を抑える）。
+6. 抽出結果が1件以上あれば `records/bulkUpsert` を送る。DOM が頻繁に変わる場合に備え、`MutationObserver` で検知した変更は約200ミリ秒待ってからまとめて再抽出する。
 7. ページ離脱時に `pagehide` でオブザーバとバッチ処理を止める。
 
-**開発者が手動で `configs/list` だけ試したい場合**は、拡張コンテキストのコンソールから、上文「メッセージの手動テスト」のコード例と同じ `sendMessage` を実行すればよい（ページを開かなくても Background の応答だけ確認できる）。
+`configs/list` の応答だけを確かめるには、拡張機能のコンソールで「メッセージの手動テスト」の `sendMessage` を実行する。対象ページを開く必要はない。
 
 ### コンソールの開き方（Chrome）
 
 ログは勝手に目に入らないため、**開発者**が次のように DevTools を開き、コンテキストを切り替える。
 
-- **Content Script のログ**（`Kansu:` で始まる `console.error` / `console.warn`）は、**対象サイトのタブ**で DevTools を開き、コンソール上部の **実行コンテキスト**を拡張機能の **Content script**（拡張名が表示される）に切り替えると見やすい。`top` のままだと Content Script のログが混ざらない・見えない場合がある。
+- Content Script が出す `Kansu:` で始まる警告やエラーを確認するには、対象サイトのタブで DevTools を開く。コンソール上部の実行コンテキストを、拡張機能の名前が付いた Content script に切り替える。`top` のままではログが表示されない場合がある。
 - **Service Worker 側**では、`chrome://extensions` から Service Worker の DevTools を開き、`bulkUpsert` や Dexie の例外が出ていないかを併せて確認する。
 
 ### 設定が無いときの事前準備（手動で `configs/save`）
 
-通常のページ閲覧だけでは IndexedDB にサービス設定が無いことが多く、その場合 **Content Script は何もしない**。設定を入れたい **開発者**は次を実行する。
+サービス設定がない場合、Content Script はページを開いても抽出を始めない。
 
-手動で設定を試すには、**拡張のコンテキスト**（Popup を検証表示した DevTools、またはページ上でコンソールを Content script に切り替えた状態）から、次のように **`chrome.runtime.sendMessage` をコンソールに貼り付けて**設定を保存する。`urlPatterns` は **いま開いているページの URL** と一致させる（ワイルドカード `*` 可。`<all_urls>` も可）。
+手動で設定を保存するには、Popup の DevTools を開くか、対象ページのコンソールで実行コンテキストを Content script に切り替える。次の `chrome.runtime.sendMessage` を貼り付け、`urlPatterns` が開いているページの URL に一致するようにして実行する。ワイルドカードの `*` や `<all_urls>` も使える。
 
 ```js
 chrome.runtime.sendMessage(
@@ -169,7 +168,9 @@ chrome.runtime.sendMessage(
 );
 ```
 
-設定保存後は、Content Script が動作中のタブにも設定更新が通知される。拡張の読み込み前から開いていたタブはリロードする。`VALIDATION_ERROR` が返る場合は `src/lib/types/validation.ts` の `validateServiceConfig` に沿って必須項目・`uniqueKeyField` と `fieldRules[].name` の整合を直す。
+設定を保存すると、Content Script が動作中のタブにも変更が通知される。拡張機能の読み込み前から開いていたタブは再読み込みする。
+
+`VALIDATION_ERROR` が返ったら、`src/lib/types/validation.ts` の `validateServiceConfig` を参照する。必須項目がそろっているか、`uniqueKeyField` が `fieldRules[].name` のいずれかと一致するかを確認して修正する。
 
 上の `example.com` 用ペイロードはスキーマ確認向きで、**実 DOM には `.item` が無い**ため、そのままでは抽出件数は増えない。
 
@@ -225,7 +226,7 @@ chrome.runtime.sendMessage(
 
 ### E2E と同じ固定サンプルページで手動デバッグする
 
-実サイト依存を避けて切り分けたい場合は、E2E と同じ固定ページを使う。対象ファイルは `debug-fixtures/infinite-scroll.html` で、E2E でも同一ファイルを読み込んでいる。
+実際のサイトに依存せずに動作を確認するには、E2E と同じテストページ `debug-fixtures/infinite-scroll.html` を使う。
 
 #### 最短手順（推奨）
 
@@ -290,7 +291,7 @@ chrome.runtime.sendMessage(
 
 - fixture の `.title` は日本語/英語/日英混在の固定ローテーション（例: `日本語タイトル`, `English headline`, `日本語 and English`）で生成される。検索正規化の手動確認時は、かな統一・英字保持・NFKC の効き方をこの混在タイトルで確認する。
 - fixture サーバのポートを変えたい場合は `FIXTURE_PORT` を設定して起動する（bash 例: `FIXTURE_PORT=41800 pnpm debug:fixture` / PowerShell 例: `$env:FIXTURE_PORT=41800; pnpm debug:fixture`）。
-- 自動投入および上記例の `urlPatterns` は `http://127.0.0.1:*/kansu-e2e/*` とし、**ポート番号に依存しない**。`pnpm dev` ではシェルから渡した `FIXTURE_PORT` が `serve-e2e-fixture.mjs` と `wxt.config.ts` の `webExt.startUrls` の両方に効く。ポート競合時はエラーで終了する。
+- 自動登録する設定も上の例も、`urlPatterns` は `http://127.0.0.1:*/kansu-e2e/*` で、ポート番号を問わない。`pnpm dev` では、シェルから渡した `FIXTURE_PORT` を `serve-e2e-fixture.mjs` と `wxt.config.ts` の `webExt.startUrls` の両方で使う。ポートが競合するとエラーで終了する。
 - 404 になる場合は `pnpm debug:fixture` のターミナルに表示された URL を優先する。
 - 固定ページで期待どおり動くのに実サイトで動かない場合は、サイト側 DOM（セレクタ）差分が原因である可能性が高い。
 
@@ -371,7 +372,7 @@ console.log({
 ## ソースマップとホットリロード
 
 - WXT の dev ビルドではソースマップが有効になりやすく、Service Worker / Popup / Content Script のスタックトレースから TypeScript 元行に近い位置へジャンプしやすいです。
-- ファイル保存後のリロード挙動は WXT 版に依存します。反映されない場合は `chrome://extensions` の **「更新」** や、一度拡張の **無効→有効** も試してください。
+- ファイルを保存したときの再読み込みの動作は、WXT のバージョンによって異なります。変更が反映されない場合は、`chrome://extensions` で「更新」を押すか、拡張機能を一度無効にしてから再び有効にしてください。
 
 ## 自動テストとの役割分担
 

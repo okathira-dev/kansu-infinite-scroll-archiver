@@ -63,7 +63,7 @@ export function PopupAppView({
             チュートリアルを試す
           </Button>
           <p className="text-xs text-muted-foreground">
-            初回は体験用の設定を追加し、公式サイトの本棚を開きます。
+            公式サイトの本棚を開きます。初回は体験用の設定を追加します。
           </p>
           <p id="popup-status" className="text-xs text-muted-foreground" aria-live="polite">
             {status}

@@ -42,14 +42,15 @@ export function DataTransferSectionView({
       <CardHeader>
         <CardTitle className="text-base">データ管理（JSON）</CardTitle>
         <CardDescription>
-          サービス単位で、設定と抽出データをエクスポート・インポートできます。
+          サービスごとに、設定と保存データを JSON
+          ファイルに書き出したり、ファイルから取り込んだりできます。
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         <section className="space-y-2">
           <h3 className="text-sm font-medium">エクスポート</h3>
           <p className="text-sm text-muted-foreground">
-            対象サービスを選択して JSON をダウンロードします。
+            書き出すサービスを選んで、JSON ファイルをダウンロードします。
           </p>
           <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
             <div className="grid gap-2">
@@ -90,7 +91,7 @@ export function DataTransferSectionView({
         <section className="space-y-2">
           <h3 className="text-sm font-medium">インポート</h3>
           <p className="text-sm text-muted-foreground">
-            `schemaVersion` と必須項目を検証してから反映します。
+            ファイル形式のバージョン（schemaVersion）と必須項目を確認してから取り込みます。
           </p>
           <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
             <div className="grid gap-2">
@@ -118,7 +119,7 @@ export function DataTransferSectionView({
           <p className="text-xs text-muted-foreground">
             {importFileName
               ? `選択中: ${importFileName}`
-              : "ファイル未選択（サービス設定 + 抽出データを含む JSON を指定）"}
+              : "サービス設定と保存データを含む JSON ファイルを選んでください。"}
           </p>
         </section>
       </CardContent>

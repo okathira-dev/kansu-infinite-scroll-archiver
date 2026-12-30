@@ -1,6 +1,6 @@
 # Storybook / UI レビュー結果まとめ
 
-本書は、Kansu の Storybook（`pnpm storybook`、既定ポート 6006）および関連実装に対するレビュー結果を集約したものです。参照基準は主に [requirements.md](./requirements.md) の `FR-30`〜`FR-33`、`FR-40`〜`FR-42` と、自動テスト（E2E / コンポーネントテスト）の担保範囲です。
+Kansu の Storybook と関連する実装をレビューした時点の記録です。主に [requirements.md](./requirements.md) の `FR-30`〜`FR-33`、`FR-40`〜`FR-42` と、E2E やコンポーネントテストが検証している範囲を基準にしました。Storybook は `pnpm storybook` で起動します。既定のポートは 6006 です。
 
 ## ストーリーの作成と確認
 
@@ -43,21 +43,21 @@
 
 - **C1:** **FR-40〜42（JSON インポート/エクスポート）の UI 導線が Options に未実装**
   - メッセージ契約・バックエンドは存在するが、[options/App.tsx](../src/entrypoints/options/App.tsx) に I/O UI なし。
-  - MVP の「エクスポートまで完結」と AC-05 と未整合。
+  - MVP の「エクスポートまで完結」と AC-05 の要件を満たしていない。
 
 ### 2.2 High
 
-- **H1:** **FR-33「キーボードで検索・ソート・ページ移動」**のうち、**ページ移動（Alt + ← / →）のみ**明示
+- **H1** FR-33 で求めるキーボード操作（検索、ソート、ページ移動）のうち、明示されているのはページ移動（Alt + ← / →）だけ。
   - 参照: [MainPanel.tsx](../src/entrypoints/content/ui/MainPanel.tsx)。検索フォーカス・ソート列へのキーボード専用ショートカットは未整備。
 - **H2:** **Storybook 用モック検索**がキーワード・対象フィールドを反映しない
-  - 参照: [.storybook/mockBrowser.ts](../.storybook/mockBrowser.ts) の `records/search`（`serviceId` フィルタのみ）。Story 上でインクリメンタル検索（FR-21）の視覚検証がしづらい。
+  - 参照: [.storybook/mockBrowser.ts](../.storybook/mockBrowser.ts) の `records/search`（`serviceId` フィルタのみ）。Story 上で入力に応じて検索結果が変わる様子（FR-21）を確認しにくい。
 
 ### 2.3 Medium
 
-- **M1:** 検索対象フィールドが複数 `Button` のみで、`fieldset` / `aria-labelledby` 等のグループ化が弱い（[SearchBar.tsx](../src/components/archive/SearchBar/index.tsx)。`aria-pressed` は良い）。
+- **M1** 検索対象のフィールドごとに `Button` がある。`aria-pressed` で選択状態を伝えている点はよいが、`fieldset` や `aria-labelledby` などでボタン同士の関係を示す工夫が足りない（[SearchBar.tsx](../src/components/archive/SearchBar/index.tsx)）。
 - **M2:** ソート列に `aria-sort` や昇順/降順の非視覚情報がない（[RecordTable.tsx](../src/components/archive/RecordTable/index.tsx)）。
-- **M3:** 状態分岐の Story が薄い（`loading` / `error` / 多行テーブル等）。[MainPanel.stories.tsx](../src/entrypoints/content/ui/MainPanel.stories.tsx) は `Default` のみ。Options も `Empty` / `WithConfigs` のみ。
-- **M4:** Dialog 閉じる操作の SR 文言が英語（`Close`）（[dialog.tsx](../src/components/ui/dialog.tsx) の `sr-only`、`DialogFooter` の `showCloseButton` も英語）。
+- **M3:** 状態ごとの Story が少ない（`loading` / `error` / 多行テーブル等）。[MainPanel.stories.tsx](../src/entrypoints/content/ui/MainPanel.stories.tsx) は `Default` のみ。Options も `Empty` / `WithConfigs` のみ。
+- **M4:** Dialog を閉じる操作のスクリーンリーダー向けの説明が英語（`Close`）（[dialog.tsx](../src/components/ui/dialog.tsx) の `sr-only`、`DialogFooter` の `showCloseButton` も英語）。
 - **M5:** Pagination の `aria-label` が英語（[pagination.tsx](../src/components/ui/pagination.tsx)）。日本語 UI と混在。
 
 ### 2.4 Low
@@ -65,7 +65,7 @@
 - **L1:** `total === 0` でも「1 / 1 ページ」表示で文言の納得感に余地（[PaginationControls.tsx](../src/components/archive/PaginationControls/index.tsx)）。
 - **L2:** 検索入力の `autoFocus` がオーバーレイでホストのフォーカスを奪う可能性（[SearchBar.tsx](../src/components/archive/SearchBar/index.tsx)）。
 - **L3:** Options「アプリ設定」タブはプレースホルダーのみ（[options/App.tsx](../src/entrypoints/options/App.tsx)）。
-- **L4:** Radix のモーダル／フォーカストラップがホスト `body` に与える副作用（Options の Dialog 等）。**Select UI（`src/components/ui/select`）は Base UI に一本化されているため**、その経路での Radix body 副作用は想定しない。
+- **L4** Options の Dialog など、Radix のモーダルやフォーカストラップは、ホストの `body` に影響することがある。Select（`src/components/ui/select`）は Base UI に統一したため、Select から Radix 経由で `body` に影響が及ぶことは想定していない。
 - **L5:** トーストに技術エラー文字列を連結（MainPanel / Options の `toast.error`）。
 - **L6:** Storybook `layout: centered` + 固定幅で極窄幅の折り返し検証が弱い（[preview.tsx](../.storybook/preview.tsx) および各 Story）。
 - **L7:** Storybook キャンバスで MainPanel の「表示件数」付近が見切れやすい（ブラウザ実機確認）。
@@ -77,14 +77,14 @@
 
 ### 3.1 強い点
 
-- **Card / Tabs / Popup / Options 空状態 / RecordTable NoFields / MainPanel の説明文**など、初見でも次の一手が読み取りやすい。
-- **Popup** のステータスと `aria-live`（[popup/App.tsx](../src/entrypoints/popup/App.tsx)）は非同期結果のフィードバックとして妥当。
+- Card、Tabs、Popup、Options の空の状態、RecordTable の NoFields、MainPanel などは、初めて使う人にも次の操作が分かりやすい。
+- Popup のステータス表示と `aria-live` は、非同期処理の結果を伝える方法として適切（[popup/App.tsx](../src/entrypoints/popup/App.tsx)）。
 
 ### 3.2 改善余地
 
-- **PaginationControls の 0 件時**の「1/1 ページ」表現。
-- **Options** の技術用語（`observeRootSelector` 等）は要件上やむをえない部分があるが、補助説明やツールチップがあると非エンジニア向けにより親切。
-- **Storybook の Input / Textarea / Select** の一部 Story は**ラベルなし・プレースホルダのみ**で、カタログとしての「正しいフォーム例」になりにくい（`Label / WithInput` に揃えるとよい）。
+- PaginationControls では、結果が0件のときも「1/1 ページ」と表示される。
+- Options では、要件上、`observeRootSelector` などの技術用語が必要な箇所もある。補足やツールチップがあると、エンジニアでない人にも分かりやすい。
+- Storybook の Input、Textarea、Select の一部には、ラベルがなくプレースホルダだけの例がある。フォームの見本として使いやすくするには、`Label / WithInput` にそろえるとよい。
 
 ---
 
@@ -116,7 +116,7 @@
 
 ## 5. 自動テストとの照合
 
-| 領域 | 担保されていること | 薄い / なし |
+| 領域 | テストで確認していること | 確認が不足していること |
 | --- | --- | --- |
 | E2E | Popup 切替・Options 開く・Options CRUD・メイン UI のキーワード・ページ送り・列クリックソート | Popup のコンポーネントテスト、Options のバリデーション/キャンセル、キーボード専用操作 |
 | RTL | SearchBar（キーワード・1 フィールド）、Pagination、RecordTable（空・ソート）、Options（ダイアログオープンのみ） | MainPanel 統合、SearchBar のページサイズ、import/export UI |

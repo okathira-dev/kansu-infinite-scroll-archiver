@@ -2,34 +2,19 @@
 
 ## 1. このドキュメントの目的
 
-本ドキュメントは、
-[requirements.md の「4. 機能要件（MVP）」](requirements.md#4-機能要件mvp) と
-[「5. 非機能要件」](requirements.md#5-非機能要件)
-の要件（`FR-*`, `NFR-*`）を実装レベルに落とし込むための技術仕様です。  
-実装時に迷いやすい以下を明確化します。
-
-- Manifest V3前提の実行モデル
-- データモデルとIndexedDB設計
-- Content Script/Background間のメッセージ契約
-- 抽出、検索、ソート、インポート/エクスポートの実装方針
+このガイドでは、[機能要件](requirements.md#4-機能要件mvp)（`FR-*`）と[非機能要件](requirements.md#5-非機能要件)（`NFR-*`）をどう実装するか説明します。対象は Manifest V3 の実行モデル、データモデルと IndexedDB の設計、Content Script と Background 間のメッセージ契約、抽出・検索・ソート・インポート・エクスポートの実装方針です。
 
 ### 1.1. 位置づけと読み方（重要）
 
-- **[implementation_plan.md の「1. 基本方針」](implementation_plan.md#1-基本方針)** を補足する、やや抽象的なイメージと技術方針の束として読む。図や箇条書きは理解の助けであり、**リポジトリの唯一の正本（source of truth）ではない**。
-- **実装・改修の最終判断**は、優先順位が高い順に
-  [requirements.md の要件](requirements.md#4-機能要件mvp)、
-  既存ソース、テスト、メッセージ型・バリデーション等の契約に従う。本書とコードや要件が食い違う場合は、**本書が古いか簡略化されている可能性**を疑う。
-- 詳細な永続化スキーマの意図は
-  [storage-and-db-design.md の「設計意図」](storage-and-db-design.md#設計意図)
-  も参照する（本書の DB 節は概要に留まる場合がある）。
+このガイドは[実装計画の基本方針](implementation_plan.md#1-基本方針)を補足する。実装や改修の判断では、[要件](requirements.md#4-機能要件mvp)、既存のソースコード、テスト、メッセージ型や入力検証で定めた契約の順に優先する。
 
-**本書だけを過信して実装に当てはめるのは避ける。** 足りない具体性はコード探索とテストで補う。
+図や箇条書きには詳細を省いた箇所がある。要件やコードと食い違う場合は、説明が古くなっている可能性もあるため、コードとテストを確認する。データベースの設計意図は[ストレージと DB 設計](storage-and-db-design.md#設計意図)を参照する。
 
 ## 2. 設計原則
 
 ### 2.1. MV3前提のイベント駆動
 
-- Service Workerは停止/再開されるため、グローバル変数を信頼しない（`NFR-10`）。
+- Service Worker は停止後に再起動するため、グローバル変数の値が残ることを前提にしない（`NFR-10`）。
   挙動は
   [Chrome Extensions: service worker lifecycle](https://developer.chrome.com/docs/extensions/develop/concepts/service-workers/lifecycle)
   を参照。
@@ -83,8 +68,8 @@ flowchart LR
 ### 4.1. 配置とルーティング前提
 
 - プロジェクトのソースコードは `src` 配下に集約する
-- WXTのファイルベース構成に従い、エントリーポイントを責務単位で分離する
-  - `src/entrypoints/content/` … Content Script（エントリは `index.ts`。補助モジュールは同ディレクトリにコロケート。WXT では `content.ts` と `content/index.ts` を**併存させない**）
+- WXT のファイル構成に従い、役割ごとにエントリーポイントを分ける
+  - `src/entrypoints/content/` … Content Script（エントリは `index.ts`。補助モジュールは同じディレクトリに置く。`content.ts` と `content/index.ts` を両方置かない）
   - `src/entrypoints/background.ts` … Background（Service Worker）
   - `src/entrypoints/popup/*`: ブラウザアクションUI
   - `src/entrypoints/options/*`: 設定管理UI（WXT の Options エントリ）
@@ -106,7 +91,7 @@ flowchart LR
 - **Popup**
   - ブラウザツールバーアイコンのクリック時に表示されるUI
   - 現在タブでのメインUI表示トグル
-  - Optionsへの導線
+  - Options を開く操作
 - **Options**
   - サービス設定CRUD
   - データ管理（サービス単位のインポート/エクスポートを基本とし、全体操作への拡張余地を確保）
@@ -138,7 +123,9 @@ flowchart LR
 3. 設定保存・取り込みともに、Service Worker でも使える `css-selector-parser` で構文を調べる。DOM があれば空の DocumentFragment でも検査する。実ページに一致する要素があるかは問わない。フィールド名は前後の空白を除いて重複を検査する。
 4. Background は IndexedDB への保存結果を一度返してから表示を更新する。バッジ更新の失敗は警告に留める。設定と保存データの同時削除は両テーブルを含む単一の書き込みトランザクションで行う。
 
-**Options の保存・削除失敗通知**: 保存・削除 API が失敗したとき、ストアの `error` と画面の `toast` を二重に出さない。失敗理由の即時通知はハンドラ側のトーストに寄せ、一覧取得（`fetchConfigs`）失敗などは従来どおりストアの `error` を UI が表示してよい。
+Options では削除の確認画面を開くときに、保存データも削除するかどうかの選択を初期化する。キャンセルしたときの選択を次の削除に引き継がない。
+
+Options で保存や削除に失敗したときは、ハンドラがトーストで理由を知らせる。同じエラーをストアの `error` とトーストの両方に表示しない。一覧の取得（`fetchConfigs`）に失敗した場合などは、画面にストアの `error` を表示してよい。
 
 設定変更の通知を受けたタブは設定を再取得し、適用する設定が変わったら監視・保留中の処理を中止してバッジを解除する。並行する取得では最後の要求だけを採用する。送信済みの抽出結果についても、書き込みと同じトランザクションで設定の存在と有効状態を確認する。
 
@@ -272,7 +259,9 @@ export type ResponseMessage<T = unknown> =
 
 ### 体験用の設定
 
-ポップアップの「チュートリアルを試す」で `configs/prepareTutorial` を送る。初回だけ IndexedDB の同一トランザクションで確認・登録し、完了後に固定 URL のタブを開く。インストールや更新に伴う自動遷移は行わない。同じ ID が無効または別 URL の場合は設定の確認を案内する。体験用の設定も通常のサービスと同様に編集・削除できる。
+ポップアップで「チュートリアルを試す」を押すと、`configs/prepareTutorial` を送る。初回は IndexedDB の同じトランザクションで設定の有無を確認して登録する。登録後に決まった URL を新しいタブで開く。インストール時や更新時に自動では開かない。
+
+同じ ID の設定が無効になっている場合や、別の URL が登録されている場合は、設定の確認を案内する。体験用の設定もほかのサービスと同様に編集・削除できる。
 
 体験ページは架空の本をローカルで生成する。拡張は通常の DOM 抽出経路だけを使い、設定や保存データをページに渡さない。
 
@@ -329,7 +318,7 @@ export type ResponseMessage<T = unknown> =
 ### 8.4. メイン UI の検索と契約の分界
 
 - **Background 経路**: `validateSearchQuery` により、`targetFieldNames` が空の `SearchQuery` は不正として拒否する（メッセージ契約上も空配列は許容しない）。
-- **Content / メイン UI**: 上記に至る前に、クエリが検索不能な状態（`serviceId`・`sortBy` が空、`targetFieldNames` が空など）では `records/search` を送らず、クライアント側ストアで検索結果を空に戻す。UI の「対象フィールドなし」と API 検証の役割を分ける。
+- **Content / メイン UI**: `serviceId`、`sortBy`、`targetFieldNames` のいずれかが空の場合など、検索できないときは `records/search` を送らず、クライアント側のストアで検索結果を空に戻す。画面での「対象フィールドなし」の表示と API での検証を分ける。
 - **インクリメンタル検索の競合**: 入力デバウンス等で複数の `sendMessage` が重なる場合、古い応答が新しい結果を上書きしないよう、ストア側でリクエスト世代などの打ち消しを行う。
 
 ## 9. インポート/エクスポート
@@ -355,12 +344,12 @@ export type ResponseMessage<T = unknown> =
 
 ### 9.3. ランタイム検証の実装方針（将来含む）
 
-- 外部ファイル由来の JSON は、パース直後を `unknown`（または同等のトップレベル未検証型）として扱い、検証レイヤで構造を確定させる。検証を省略した型アサーション（`as ImportPayload` 等）は避ける。
-- 手書きの段階的検証でも、上記の流れを満たせば要件上は十分あり得る。スキーマが増えるほど、**Zod**（エコシステム・慣例）や **Valibot**（バンドル最適化しやすい構成が取りやすい）などへの寄せを検討する。
-- スキーマライブラリを入れる場合の推奨パターン:
+- ファイルから読み込んだ JSON は、パース直後には `unknown` または同等の未検証の型として扱う。構造を検証せずに `as ImportPayload` などで型を指定するのは避ける。
+- 手書きの検証でも、上記の手順を段階的に実行すれば要件を満たせる。スキーマが増えたら、周辺ツールや利用慣行が充実した Zod や、バンドルを最適化しやすい Valibot などへの移行を検討する。
+- スキーマライブラリを使う場合は、次の方法を推奨する。
   - `schemaVersion` ごとに別スキーマを定義し、`safeParse` / 同等 API で分岐する。
   - ライブラリ固有のエラー表現を、既存の検証エラー配列（例: `field`, `message`）へ変換してから `VALIDATION_ERROR` の `details` に載せる。
-- ダウンロード時のファイル名サニタイズは、型検証とは別の関心（パス区切り文字の混入防止など）として扱う。
+- ダウンロード時には、ファイル名にパスの区切り文字が混じらないようにする。ファイル名を整える処理は型の検証と分ける。
 
 ## 10. セキュリティ・権限設計
 
@@ -385,7 +374,7 @@ export type ResponseMessage<T = unknown> =
   [Playwright: Chrome extensions](https://playwright.dev/docs/chrome-extensions)
   ）。
 - MV3 Service Worker取得（`context.serviceWorkers()`）をfixture化
-- Popup→Options→Content Scriptの主要導線を自動化
+- Popup から Options、Content Script へ進む主な操作のテストを自動化
 - CI上でも再現できるシナリオのみを必須ケースにする
 
 ### 11.3. コンポーネント
@@ -445,7 +434,9 @@ Shadow DOM 内の手動ポップオーバーでパネルと Select の描画先�
 
 ## 検索結果の表示
 
-列順はサービスごとの表示中の状態とし、抽出ルールや検索クエリには書き戻さない。検索語の入力だけを遅延実行し、ページ移動やソートは直ちに検索する。保存した URL は信頼せず、リンク化を資格情報のない HTTP(S) に限る。画像は現在の文書にある読み込み済み画像を canvas に縮小描画し、保存値を画像の src に指定しない。画像がないときは URL を残す。
+列の表示順はサービスごとに画面上で管理し、抽出ルールや検索クエリには書き戻さない。検索語を入力したときだけ検索を遅らせ、ページ移動や並べ替えではすぐに検索する。
+
+保存した URL のうち、リンクにするのは認証情報を含まない HTTP(S) の URL に限る。現在のページに読み込み済みの画像があれば、canvas に縮小して描画する。保存した値は画像の src に指定しない。画像がない場合も URL は残す。
 
 ## 保存データを閲覧する画面
 

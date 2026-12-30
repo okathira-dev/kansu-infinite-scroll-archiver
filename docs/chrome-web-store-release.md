@@ -1,10 +1,10 @@
 # Chrome Web Store リリース手順（Kansu）
 
-この文書は、**開発者がローカルでコマンドを実行し**、ビルド成果物を Chrome Web Store に提出するまでの手順と、ストア周りの要点をまとめたものです。掲載用 URL と確認事項は「登録情報だけを更新する場合」を参照してください。
+Kansu を手元でビルドし、Chrome Web Store に提出する手順を説明します。掲載文や画像、URL だけを変更する場合は「登録情報だけを更新する場合」を参照してください。
 
 ## Chrome Web Store の流れ（概要）
 
-公開までのおおまかな順序は次のとおりです。
+開発者登録から審査の申請まで、次の順に進めます。
 
 1. **開発者登録** … [Chrome デベロッパー ダッシュボード](https://chrome.google.com/webstore/devconsole) に初回アクセスし、規約同意と**一回限りの登録料**の支払いが必要です。詳細は [Register your developer account](https://developer.chrome.com/docs/webstore/register) を参照してください。料金額は支払い画面の表示に従ってください。
 2. **アカウント設定** … [Set up your developer account](https://developer.chrome.com/docs/webstore/set-up-account)
@@ -23,11 +23,13 @@
 
 ## Chrome Web Store 掲載用素材（`store/`）
 
-リポジトリ直下の [`store/`](../store/) に、ダッシュボードの **Store Listing** 向け素材と、**Privacy タブ用のプライバシーポリシー**（[`privacy-policy.md`](../store/privacy-policy.md)）を集約しています（スクリーンショット PNG、ストア用アイコン、長文説明の転記元テキストなど）。ZIP 成果物（`.output/`）とは別物であり、**人間がストア画面にアップロード・転記する**前提です。
+ストアに掲載するスクリーンショット、アイコン、詳細説明などは [`store/`](../store/) にあります。Privacy タブで指定するプライバシーポリシーの原本は [`privacy-policy.md`](../store/privacy-policy.md) です。
+
+掲載用の素材は `.output/` に生成する拡張機能の ZIP とは別に管理します。画像はダッシュボードでアップロードし、掲載文は各欄に転記します。
 
 画像を差し替えるときは次のファイルを使います。
 
-拡張機能とショップのアイコン、公式サイトのファビコンとヘッダーには共通の [mark.svg](../site/mark.svg) を使います。原画を変更したら、Playwright の Chromium を用意し、`node scripts/export-shopicon.mjs` で [拡張機能用の PNG](../public/icon/) とショップアイコンを書き出します。128 px 版はショップと拡張機能で同一です。
+拡張機能とショップのアイコン、公式サイトのファビコンとヘッダーには、同じ原画 [mark.svg](../site/mark.svg) を使います。原画を変更したら Playwright の Chromium を用意し、`node scripts/export-shopicon.mjs` を実行します。[拡張機能用の PNG](../public/icon/) とショップアイコンが書き出されます。128 px 版は共通です。
 
 | 登録欄 | ファイル | 形式 |
 | --- | --- | --- |
@@ -38,9 +40,9 @@
 
 スクリーンショットは [体験用の本棚](https://okathira.github.io/kansu-infinite-scroll-archiver/tutorial/) の架空の本だけを使います。ページ内検索では表紙のプレビュー、別ウィンドウでは画像 URL が表示されます。再撮影時は、開発用ページ、アドレスバー、拡張 ID、個人情報が写り込んでいないことを確認します。
 
-## 1.0.0 の提出準備
+## 1.0.1 の提出準備
 
-1. ZIP 直下の `manifest.json` で、表示名が `Kansu - Infinite Scroll Archiver`、バージョンが `1.0.0` であることを確認します。権限と対象 URL も確認します。
+1. ZIP 直下の `manifest.json` で、表示名が `Kansu - Infinite Scroll Archiver`、バージョンが `1.0.1` であることを確認します。権限と対象 URL も確認します。
 2. 初回起動、体験用の本棚の表紙、検索、JSON の書き出しと復元を確認します。
 3. ストアに ZIP と掲載画像6点を登録します。配布範囲と公開タイミングを確認してから審査に提出します。
 
@@ -71,7 +73,7 @@ pnpm zip
 
 `pnpm zip` は本番向けにビルドしたうえで ZIP を生成します。
 
-- **生成ファイル（例）**: `.output/kansu-infinite-scroll-archiver-1.0.0-chrome.zip`
+- **生成ファイル（例）**: `.output/kansu-infinite-scroll-archiver-1.0.1-chrome.zip`
 - **命名規則**: `kansu-infinite-scroll-archiver-<package.json の version>-chrome.zip`（`package.json` の `name`・`version` に連動）
 
 アップロードする ZIP 内では **manifest がルート**にある必要があります（[Zip your extension files](https://developer.chrome.com/docs/webstore/prepare)）。WXT が生成する ZIP はこの形式に従います。
@@ -80,9 +82,9 @@ pnpm zip
 
 ## manifest（提出前に人間が確認すること）
 
-[Prepare your extension](https://developer.chrome.com/docs/webstore/prepare) にあるとおり、アップロード後は **manifest 内のメタデータはダッシュボードから編集できません**。修正する場合は manifest を直し、**version を上げて**から再 ZIP・再アップロードします。
+アップロード後はダッシュボードから manifest のメタデータを編集できません。変更するには manifest を修正して `version` を上げ、ZIP を作り直して再度アップロードします。詳しくは [Prepare your extension](https://developer.chrome.com/docs/webstore/prepare) を参照してください。
 
-確認項目の例:
+提出前に確認する項目の例を挙げます。
 
 - `name` … ストアとブラウザでの表示名は [wxt.config.ts](../wxt.config.ts) の `manifest.name` で指定します。`package.json` の `name` はパッケージと ZIP の命名に使います。
 - `version` … 更新時は前回より大きい値を指定します（[Version](https://developer.chrome.com/docs/extensions/mv3/manifest/version)）。
@@ -100,21 +102,21 @@ pnpm zip
 [Publish in the Chrome Web Store](https://developer.chrome.com/docs/webstore/publish) に従います。
 
 1. [デベロッパー ダッシュボード](https://chrome.google.com/webstore/devconsole) を開く。
-2. **Add new item** → 生成した ZIP をアップロード。
-3. 左メニューから各タブを埋める:
-   - **Package** … アップロード済みパッケージの情報（初回は manifest 由来が表示される）。
-   - **Store Listing** … 説明・スクリーンショットなど。[Store listing](https://developer.chrome.com/docs/webstore/cws-dashboard-listing)、[Creating a great listing page](https://developer.chrome.com/docs/webstore/best_listing)
-   - **Privacy** … 単一目的・ユーザーデータの扱いの宣言。[Privacy practices](https://developer.chrome.com/docs/webstore/cws-dashboard-privacy)
-   - **Distribution** … 公開範囲・国など。[Distribution](https://developer.chrome.com/docs/webstore/cws-dashboard-distribution)
-   - **Test instructions** … 審査員向け。ログインや再現手順が必要な場合のみ。[Test instructions](https://developer.chrome.com/docs/webstore/cws-dashboard-test-instructions)
-4. **Submit for review**。ダイアログで、審査通過後に**すぐ公開するか／手動で公開時期を選ぶか**（Deferred publishing）を指定できます。
+2. **Add new item** を選び、作成した ZIP をアップロードする。
+3. 左側のメニューで各タブを開き、必要な情報を入力する。
+   - **Package** でアップロードしたパッケージの情報を確認する。初回は manifest の内容が表示される。
+   - [Store Listing](https://developer.chrome.com/docs/webstore/cws-dashboard-listing) に説明やスクリーンショットを登録する。[掲載ページの作成ガイド](https://developer.chrome.com/docs/webstore/best_listing)も参照する。
+   - [Privacy](https://developer.chrome.com/docs/webstore/cws-dashboard-privacy) で拡張機能の単一目的とユーザーデータの扱いを申告する。
+   - [Distribution](https://developer.chrome.com/docs/webstore/cws-dashboard-distribution) で公開範囲や配布する国などを選ぶ。
+   - 審査にログインや再現手順が必要な場合だけ、[Test instructions](https://developer.chrome.com/docs/webstore/cws-dashboard-test-instructions) に審査担当者向けの手順を書く。
+4. **Submit for review** を選ぶ。ダイアログで、審査の通過後すぐに公開するか、公開時期を手動で決めるか（Deferred publishing）を指定できる。
 
 審査の目安・プロセス: [Understanding the review process](https://developer.chrome.com/docs/webstore/review-process)
 
 ## 更新版の公開
 
 - [Update your Chrome Web Store item](https://developer.chrome.com/docs/webstore/update)
-- 新しい ZIP をアップロードし、**manifest の `version` を前回より大きく**する。
+- manifest の `version` を前回より大きい値に変更し、新しい ZIP をアップロードする。
 
 ## リリースチェックリスト（コピー用）
 
@@ -128,18 +130,18 @@ pnpm zip
 - [ ] 権限が最小限であることの説明を、ストアの Privacy / 説明文で矛盾なく書けるか（上記「本リポジトリの権限・挙動」を参照）
 - [ ] 主要シナリオの手動確認（Options で設定 → 対象 URL で抽出 → メイン UI で検索 → インポート/エクスポート など）
 - [ ] スクリーンショット・掲載文案・[サポート](https://okathira.github.io/kansu-infinite-scroll-archiver/support/)・[プライバシーポリシー](https://okathira.github.io/kansu-infinite-scroll-archiver/privacy/) が揃っている
-- [ ] Store の詳細説明は [store/chrome-web-store-store-listing-long-ja.txt](../store/chrome-web-store-store-listing-long-ja.txt) から転記し、文字数上限と [requirements.md](requirements.md) との矛盾がないか確認した
+- [ ] Store の詳細説明は [store/chrome-web-store-store-listing-long-ja.txt](../store/chrome-web-store-store-listing-long-ja.txt) から転記し、文字数が上限以内で、内容が [requirements.md](requirements.md) と一致することを確認した
 - [ ] `store/` のスクリーンショット・アイコンが、提出時点の画面・解像度要件を満たしている
 
 ## 提出用メタ情報草案（テンプレート）
 
-**オーナーがストア画面に転記・推敲してください。**
+ストアのオーナーが内容を確認し、必要に応じて文面を整えてから各欄に転記してください。
 
-**初回リリースの方針**: 利用者・掲載の主言語は**日本語**とする。manifest の `description` と Store Listing の短い説明・詳細説明は**日本語を正本**とし、英語版のストア掲載や manifest の英語化は後続リリースで検討する。
+初回は主に日本語を使う利用者を想定し、manifest の `description` とストアの短い説明、詳細説明を日本語で作成する。ストア掲載と manifest の英語対応は今後のリリースで検討する。
 
 | 項目 | 草案 / メモ |
 | ---- | ----------- |
-| 拡張の名前 | package.json の `name` |
+| 拡張の名前 | [wxt.config.ts](../wxt.config.ts) の `manifest.name` |
 | manifest の `description` | package.json の `description` |
 | 詳細説明 | [store/chrome-web-store-store-listing-long-ja.txt](../store/chrome-web-store-store-listing-long-ja.txt) |
 | カテゴリ | ツール |
@@ -151,13 +153,13 @@ pnpm zip
 | Privacy Policy URL | <https://okathira.github.io/kansu-infinite-scroll-archiver/privacy/> |
 | スクリーンショット（1280×800 または 640×400 推奨など） | [best_listing](https://developer.chrome.com/docs/webstore/best_listing) を参照し枚数・サイズを満たす。 |
 
-manifest の `description` とストアの長文説明は**別フィールド**ですが、初回は**日本語で矛盾のない事実**（権限・ローカル保存・非送信）を両方に書くと審査・利用者の理解が取りやすいです。ストア側で画面別の訴求や手順を補足してください。
+manifest の `description` とストアの詳細説明は別々の欄です。初回はどちらも日本語で、権限、端末内での保存、外部への非送信について矛盾がないように書くと、審査担当者や利用者が動作を理解しやすくなります。各画面でできることや操作手順はストアの詳細説明で補ってください。
 
 ## プライバシーポリシー（ストア提出用 URL）
 
 Chrome Web Store の **Privacy → プライバシー ポリシーの URL** には [公式サイトのプライバシーポリシー](https://okathira.github.io/kansu-infinite-scroll-archiver/privacy/) を指定します。リポジトリ内の正本は [`store/privacy-policy.md`](../store/privacy-policy.md) です。ポリシーを更新したら Pages の再デプロイを確認します。
 
-## プライバシー方針文のたたき台（技術事実ベース）
+## 実装に基づくプライバシーの説明例
 
 以下は **実装・要件に基づく説明用ドラフト**であり、**法的なプライバシーポリシーとしての十分性は保証しません**。公開文書として使う場合はオーナー側で法務・ポリシーを確認してください。ストア提出用の本文は上記 [`store/privacy-policy.md`](../store/privacy-policy.md) を正とする。
 

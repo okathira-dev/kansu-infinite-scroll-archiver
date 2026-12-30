@@ -73,7 +73,7 @@ export class MessageRouter {
         ) {
           return createErrorResponse(
             "TUTORIAL_CONFIG_CONFLICT",
-            "体験用の設定が無効か、対象 URL が変更されています。サービス設定を確認してください。",
+            "体験用の設定が無効になっているか、対象の URL が変わっています。サービス設定を確認してください。",
           );
         }
         return createSuccessResponse({ configId: config.id });
