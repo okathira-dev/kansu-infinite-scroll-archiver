@@ -2,7 +2,7 @@
   "name": "kansu-infinite-scroll-archiver",
   "description": "無限スクロールの一覧や自動で更新される欄から、指定した項目をブラウザに保存して検索できます。保存するページと項目は自分で選べます。データはお使いの端末だけに保存されます。設定と保存データの書き出しや取り込みもできます。",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@10.33.0+sha512.10568bb4a6afb58c9eb3630da90cc9516417abebd3fabbe6739f0ae795728da1491e9db5a544c76ad8eb7570f5c4bb3d6c637b2cb41bfdcdb47fa823c8649319",

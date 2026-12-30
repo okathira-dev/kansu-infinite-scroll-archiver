@@ -40,9 +40,9 @@ Kansu を手元でビルドし、Chrome Web Store に提出する手順を説明
 
 スクリーンショットは [体験用の本棚](https://okathira.github.io/kansu-infinite-scroll-archiver/tutorial/) の架空の本だけを使います。ページ内検索では表紙のプレビュー、別ウィンドウでは画像 URL が表示されます。再撮影時は、開発用ページ、アドレスバー、拡張 ID、個人情報が写り込んでいないことを確認します。
 
-## 1.0.0 の提出準備
+## 1.0.1 の提出準備
 
-1. ZIP 直下の `manifest.json` で、表示名が `Kansu - Infinite Scroll Archiver`、バージョンが `1.0.0` であることを確認します。権限と対象 URL も確認します。
+1. ZIP 直下の `manifest.json` で、表示名が `Kansu - Infinite Scroll Archiver`、バージョンが `1.0.1` であることを確認します。権限と対象 URL も確認します。
 2. 初回起動、体験用の本棚の表紙、検索、JSON の書き出しと復元を確認します。
 3. ストアに ZIP と掲載画像6点を登録します。配布範囲と公開タイミングを確認してから審査に提出します。
 
@@ -73,7 +73,7 @@ pnpm zip
 
 `pnpm zip` は本番向けにビルドしたうえで ZIP を生成します。
 
-- **生成ファイル（例）**: `.output/kansu-infinite-scroll-archiver-1.0.0-chrome.zip`
+- **生成ファイル（例）**: `.output/kansu-infinite-scroll-archiver-1.0.1-chrome.zip`
 - **命名規則**: `kansu-infinite-scroll-archiver-<package.json の version>-chrome.zip`（`package.json` の `name`・`version` に連動）
 
 アップロードする ZIP 内では **manifest がルート**にある必要があります（[Zip your extension files](https://developer.chrome.com/docs/webstore/prepare)）。WXT が生成する ZIP はこの形式に従います。
