@@ -11,6 +11,19 @@ export type Tutorial = keyof typeof tutorials;
 export const isTutorial = (value: unknown): value is Tutorial =>
   typeof value === "string" && Object.hasOwn(tutorials, value);
 
+/** 体験ページの固定 URL だけで、他の広い URL パターンより専用設定を優先する。 */
+export const findTutorialConfig = (url: string, configs: ServiceConfig[]) => {
+  const kind = Object.keys(tutorials).find((key) => isTutorial(key) && tutorials[key].url === url);
+  if (!kind) return undefined;
+  return configs.find(
+    (config) =>
+      config.enabled &&
+      config.id === `kansu-tutorial-${kind}` &&
+      config.urlPatterns.length === 1 &&
+      config.urlPatterns[0] === url,
+  );
+};
+
 export const createTutorialConfig = (kind: Tutorial): ServiceConfig => ({
   id: `kansu-tutorial-${kind}`,
   name: `体験用の${tutorials[kind].label}`,

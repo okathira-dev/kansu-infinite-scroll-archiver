@@ -5,6 +5,7 @@ import {
   SAVE_SUMMARY_EVENT_NAME,
   type SaveSummaryEventDetail,
 } from "@/lib/messages/systemEvents";
+import { findTutorialConfig } from "@/lib/tutorial";
 import type { ExtractedRecord, ServiceConfig } from "@/lib/types";
 import { MutationBatchProcessor } from "./mutationBatchProcessor";
 import { extractRecordsFromDom } from "./recordExtractor";
@@ -79,9 +80,11 @@ const fetchMatchedServiceConfig = async (currentUrl: string): Promise<ServiceCon
   }
 
   return (
+    findTutorialConfig(currentUrl, configs) ??
     configs.find(
       (config) => config.enabled && matchesAnyUrlPattern(config.urlPatterns, currentUrl),
-    ) ?? null
+    ) ??
+    null
   );
 };
 

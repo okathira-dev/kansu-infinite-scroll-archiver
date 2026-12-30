@@ -1,8 +1,15 @@
 import { execFileSync } from "node:child_process";
 import type { Page } from "@playwright/test";
 import { E2E_BACKGROUND_SYNC_TIMEOUT_MS, E2E_STEP_TIMEOUT_MS } from "./constants";
+import { createFeedConfig } from "./feedConfig";
 import { expect, sendRuntimeMessage, test } from "./fixtures";
 import { openPopup } from "./pages/popup";
+
+// 体験例間でビルド出力を共有するため、このファイルは1ワーカーで検証する。
+test.describe.configure({ mode: "default" });
+test.beforeAll(() => {
+  execFileSync(process.execPath, ["scripts/build-site.mjs"]);
+});
 
 const root = "https://okathira.github.io/kansu-infinite-scroll-archiver/";
 const url = `${root}tutorial/`;
@@ -24,7 +31,6 @@ test("体験用の本棚で初回と追加分の書名と表紙 URL を取り込
   page,
   extensionId,
 }) => {
-  execFileSync(process.execPath, ["scripts/build-site.mjs"]);
   const files = new Map([
     [url, "tutorial/index.html"],
     [`${root}tutorial.js`, "tutorial.js"],
@@ -115,7 +121,6 @@ for (const kind of ["chat", "timeline"] as const) {
   test(
     chat ? "消えたチャットの本文を検索できる" : "スクロールで追加した投稿を検索できる",
     async ({ context, page, extensionId }) => {
-      execFileSync(process.execPath, ["scripts/build-site.mjs"]);
       const target = `${root + kind}/`;
       await context.route(/^https?:/, async (route) => {
         const url = route.request().url();
@@ -127,6 +132,11 @@ for (const kind of ["chat", "timeline"] as const) {
         return route.fulfill({ path: `site-dist/${file}` });
       });
       await openPopup(page, extensionId);
+      const saved = await sendRuntimeMessage<{ ok: boolean }>(context, extensionId, {
+        type: "configs/save",
+        payload: { ...createFeedConfig("a", "広域の設定"), urlPatterns: ["<all_urls>"] },
+      });
+      expect(saved.ok).toBe(true);
       await recordTutorialUrl(page);
       await page.getByLabel("体験するページ").selectOption(kind);
       await page.getByRole("button", { name: "チュートリアルを試す" }).click();
