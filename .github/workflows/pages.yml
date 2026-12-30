@@ -25,17 +25,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: ./.github/actions/setup-node-pnpm
       - run: pnpm site:build
-      - name: PR で直接開けるプレビューを作成
-        if: github.event_name == 'pull_request'
-        run: pnpm site:build --offline
-      - name: レビュー用のサイトを保存
-        if: github.event_name == 'pull_request'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: site-preview
-          path: site-preview/
-          if-no-files-found: error
-          retention-days: 30
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.ref == 'refs/heads/main'
         with:

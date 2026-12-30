@@ -3,8 +3,7 @@ import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import MarkdownIt from "markdown-it";
 
 const root = "https://okathira.github.io/kansu-infinite-scroll-archiver/";
-const offline = process.argv.includes("--offline");
-const output = offline ? "site-preview" : "site-dist";
+const output = "site-dist";
 const pages = new Map([
   ["", "Kansu（巻子）｜スクロールしたページを保存・検索"],
   ["guide/", "使い方"],
@@ -48,11 +47,5 @@ for (const [path, title] of pages) {
     assert.ok(pages.has(resource) || assets.includes(resource), link);
   }
   await mkdir(`${output}/${path}`, { recursive: true });
-  // file: ではディレクトリの既定ページも外部モジュールも読み込めない。
-  const preview = offline
-    ? html
-        .replace(/href="([.\w/-]+\/)(#[^"]*)?"/g, 'href="$1index.html$2"')
-        .replaceAll('<script type="module" src=', "<script defer src=")
-    : html;
-  await writeFile(`${output}/${path}index.html`, preview);
+  await writeFile(`${output}/${path}index.html`, html);
 }

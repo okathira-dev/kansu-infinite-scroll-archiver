@@ -1,5 +1,4 @@
 import { execFileSync } from "node:child_process";
-import { pathToFileURL } from "node:url";
 import type { Page } from "@playwright/test";
 import { E2E_BACKGROUND_SYNC_TIMEOUT_MS, E2E_STEP_TIMEOUT_MS } from "./constants";
 import { createFeedConfig } from "./feedConfig";
@@ -14,23 +13,6 @@ test.beforeAll(() => {
 
 const root = "https://okathira.github.io/kansu-infinite-scroll-archiver/";
 const url = `${root}tutorial/`;
-
-test("PR のプレビューをファイルから開き、3つの体験例を操作できる", async ({ page }) => {
-  execFileSync(process.execPath, ["scripts/build-site.mjs", "--offline"]);
-  await page.goto(pathToFileURL("site-preview/chat/index.html").href);
-  const comments = page.getByRole("region", { name: "配信のコメント欄" });
-  await expect(comments).toContainText("月明かり");
-  await comments.getByRole("button", { name: "再生" }).click();
-  await expect(comments).not.toContainText("月明かり", { timeout: E2E_BACKGROUND_SYNC_TIMEOUT_MS });
-  await expect(comments.getByRole("article")).toHaveCount(5);
-  await page.getByRole("link", { name: "タイムライン" }).click();
-  await page.locator("#next").scrollIntoViewIfNeeded();
-  await expect(page.locator(".entry")).toHaveCount(16);
-  await page.getByRole("link", { name: "本棚" }).click();
-  await expect(page.locator(".volume")).toHaveCount(12);
-  await page.getByRole("link", { name: "配信のコメント欄" }).click();
-  await expect(comments).toContainText("月明かり");
-});
 
 async function recordTutorialUrl(page: Page) {
   // 拡張 API による新規タブの初回遷移は Playwright のルートを通らないため、

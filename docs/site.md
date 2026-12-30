@@ -12,12 +12,6 @@
 
 表紙には `site/covers/` の 01〜24 の WebP 画像を書名順に使い、続巻でも同じ画像を使う。画像は公式サイトから配信する。「チュートリアルを試す」で追加する設定には表紙の抽出ルールがあり、拡張機能は `img.cover` の URL だけを保存する。
 
-## PR のプレビュー
-
-サイトを変更した PR では、GitHub Pages の実行画面の Artifacts から `site-preview` をダウンロードできる。保存期間は30日間。ZIP を展開し、配信のコメント欄は `chat/index.html`、タイムラインは `timeline/index.html`、本棚は `tutorial/index.html` をブラウザで開く。手元では `pnpm site:build --offline` で同じ内容を生成できる。
-
-ファイルを直接開くと、ページの動きや例同士の移動を試せる。拡張機能の体験用設定は公式サイトの URL にだけ適用される。公開前に保存と検索の連携を確認するには `pnpm e2e` を使う。
-
 ## 更新と公開
 
 - 各ページの本文は `site/` 内の HTML、共通部分は `site/layout.html`、見た目は `site/style.css` で変更する。プライバシーポリシーの変更は [Markdown の原本](../store/privacy-policy.md) だけに加える。サイトを公開した後も、所有権の確認に使ったタグは共通テンプレートに残す。
