@@ -4,7 +4,7 @@ import { createNotificationSettings } from "@/lib/types";
 const root = "https://okathira.github.io/kansu-infinite-scroll-archiver/";
 export const tutorials = {
   books: { label: "本棚", url: `${root}tutorial/` },
-  chat: { label: "ライブチャット", url: `${root}chat/` },
+  chat: { label: "配信のコメント欄", url: `${root}chat/` },
   timeline: { label: "タイムライン", url: `${root}timeline/` },
 } as const;
 export type Tutorial = keyof typeof tutorials;

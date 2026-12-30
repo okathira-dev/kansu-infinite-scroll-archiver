@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { pathToFileURL } from "node:url";
 import type { Page } from "@playwright/test";
 import { E2E_BACKGROUND_SYNC_TIMEOUT_MS, E2E_STEP_TIMEOUT_MS } from "./constants";
 import { createFeedConfig } from "./feedConfig";
@@ -13,6 +14,23 @@ test.beforeAll(() => {
 
 const root = "https://okathira.github.io/kansu-infinite-scroll-archiver/";
 const url = `${root}tutorial/`;
+
+test("PR のプレビューをファイルから開き、3つの体験例を操作できる", async ({ page }) => {
+  execFileSync(process.execPath, ["scripts/build-site.mjs", "--offline"]);
+  await page.goto(pathToFileURL("site-preview/chat/index.html").href);
+  const comments = page.getByRole("region", { name: "配信のコメント欄" });
+  await expect(comments).toContainText("月明かり");
+  await comments.getByRole("button", { name: "再生" }).click();
+  await expect(comments).not.toContainText("月明かり", { timeout: E2E_BACKGROUND_SYNC_TIMEOUT_MS });
+  await expect(comments.getByRole("article")).toHaveCount(5);
+  await page.getByRole("link", { name: "タイムライン" }).click();
+  await page.locator("#next").scrollIntoViewIfNeeded();
+  await expect(page.locator(".entry")).toHaveCount(16);
+  await page.getByRole("link", { name: "本棚" }).click();
+  await expect(page.locator(".volume")).toHaveCount(12);
+  await page.getByRole("link", { name: "配信のコメント欄" }).click();
+  await expect(comments).toContainText("月明かり");
+});
 
 async function recordTutorialUrl(page: Page) {
   // 拡張 API による新規タブの初回遷移は Playwright のルートを通らないため、
@@ -119,7 +137,9 @@ test("体験用の本棚で初回と追加分の書名と表紙 URL を取り込
 for (const kind of ["chat", "timeline"] as const) {
   const chat = kind === "chat";
   test(
-    chat ? "消えたチャットの本文を検索できる" : "スクロールで追加した投稿を検索できる",
+    chat
+      ? "配信のコメント欄から流れて消えたコメントを検索できる"
+      : "スクロールで追加した投稿を検索できる",
     async ({ context, page, extensionId }) => {
       const target = `${root + kind}/`;
       await context.route(/^https?:/, async (route) => {
@@ -138,7 +158,9 @@ for (const kind of ["chat", "timeline"] as const) {
       });
       expect(saved.ok).toBe(true);
       await recordTutorialUrl(page);
-      await page.getByLabel("体験するページ").selectOption(kind);
+      await page
+        .getByLabel("体験するページ")
+        .selectOption({ label: chat ? "配信のコメント欄" : "タイムライン" });
       await page.getByRole("button", { name: "チュートリアルを試す" }).click();
       await expect(page.locator("body")).toHaveAttribute("data-tutorial-url", target);
       const demo = await context.newPage();

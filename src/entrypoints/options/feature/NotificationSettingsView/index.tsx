@@ -21,7 +21,7 @@ export function NotificationSettingsView({ value, onChange }: Props) {
               onChange({ ...value, badge: { ...badge, showMonitoringIndicator } })
             }
           />
-          <Label htmlFor="config-badge-monitoring">監視中の ON インジケータをバッジ表示</Label>
+          <Label htmlFor="config-badge-monitoring">監視中はバッジに ON と表示する</Label>
         </div>
         <div className="flex items-center gap-2">
           <Switch
@@ -31,7 +31,7 @@ export function NotificationSettingsView({ value, onChange }: Props) {
               onChange({ ...value, badge: { ...badge, showTotalSavedCount } })
             }
           />
-          <Label htmlFor="config-badge-total">保存合計件数をバッジ表示</Label>
+          <Label htmlFor="config-badge-total">保存した合計件数をバッジに表示する</Label>
         </div>
         <div className="flex items-center gap-2">
           <Switch
@@ -39,7 +39,7 @@ export function NotificationSettingsView({ value, onChange }: Props) {
             checked={toast.enabled}
             onCheckedChange={(enabled) => onChange({ ...value, toast: { ...toast, enabled } })}
           />
-          <Label htmlFor="config-toast-enabled">保存時トーストを表示</Label>
+          <Label htmlFor="config-toast-enabled">保存したときに通知を表示する</Label>
         </div>
         <div className="flex items-center gap-2">
           <Switch
@@ -50,11 +50,12 @@ export function NotificationSettingsView({ value, onChange }: Props) {
               onChange({ ...value, toast: { ...toast, showIncrementCount } })
             }
           />
-          <Label htmlFor="config-toast-increment">今回の内訳（新規・更新）を表示</Label>
+          <Label htmlFor="config-toast-increment">通知に今回の内訳（新規・更新）を表示する</Label>
         </div>
       </div>
       <p className="text-xs text-muted-foreground">
-        監視中の表示と保存合計件数を両方選ぶと、1 件以上保存した時点で ON が件数に変わります。
+        監視中の表示と合計件数を両方選ぶと、1 件以上保存した時点でバッジの表示が ON
+        から合計件数に変わります。
       </p>
     </fieldset>
   );

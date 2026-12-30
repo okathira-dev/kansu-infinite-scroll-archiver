@@ -85,7 +85,7 @@ export function ArchiveView({
       )}
       {!compact && (
         <p className="text-sm text-muted-foreground">
-          Alt + ← / → でページ移動できます。検索条件は入力中に自動反映されます。
+          Alt + ← / → でページを移動できます。検索条件は入力中に自動で反映されます。
         </p>
       )}
       {configs.length === 0 ? (
@@ -93,7 +93,7 @@ export function ArchiveView({
           <p className="text-sm text-muted-foreground">
             {loading
               ? "サービス設定を取得中です。"
-              : "利用可能なサービス設定がありません。設定画面から追加してください。"}
+              : "使えるサービス設定がありません。設定画面で追加してください。"}
           </p>
           {refresh}
         </div>

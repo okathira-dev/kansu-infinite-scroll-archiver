@@ -30,6 +30,14 @@ test("Options: サービス設定を追加・編集・削除できる", async ({
   await expect(page.getByText(serviceName, { exact: true })).toHaveCount(0);
 
   await options.clickDeleteByName(updatedName);
+  const deleteRecords = page.getByRole("switch", { name: "関連レコードも削除する" });
+  await deleteRecords.click();
+  await expect(deleteRecords).toBeChecked();
+  await page.getByRole("button", { name: "キャンセル" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+
+  await options.clickDeleteByName(updatedName);
+  await expect(deleteRecords).not.toBeChecked();
   await options.confirmDelete();
   await expect(page.getByText(updatedName)).toHaveCount(0);
 });

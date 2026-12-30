@@ -1,10 +1,6 @@
 # ストレージと DB 設計
 
-Kansu がブラウザ内でどのようにデータを永続化するか、現行スキーマの意図、RDB との対応関係をまとめる。実装の最終的な正本は
-[requirements.md の「4. 機能要件（MVP）」](requirements.md#4-機能要件mvp) /
-[「5. 非機能要件」](requirements.md#5-非機能要件)・ソースコード・テストであり、実装時は
-[implementation_guide.md の「1. このドキュメントの目的」](implementation_guide.md#1-このドキュメントの目的)
-を補助的に参照する。
+Kansu がブラウザ内でデータを保存する方法、現在のスキーマを選んだ理由、RDB との対応を説明する。実装を判断するときは、[機能要件](requirements.md#4-機能要件mvp)、[非機能要件](requirements.md#5-非機能要件)、ソースコード、テストを基準にする。[実装ガイド](implementation_guide.md#1-このドキュメントの目的)も補足資料として参照する。
 
 ## 目的とスコープ
 
@@ -50,7 +46,7 @@ this.version(1).stores({
 
 ### `records` のキーとインデックス
 
-- 1 行のペイロードは `ExtractedRecord` に対応する。可変フィールドは `fieldValues: Record<string, { raw, normalized }>` にまとめ、全文結合した検索用テキスト列は持たない。キーワード検索は `SearchQuery.targetFieldNames` で指定した名前の `normalized` のみを対象とする（実装・要件は `implementation_guide.md` のデータモデル節と `requirements.md` の `FR-21` を参照）。
+- 1行が1件の `ExtractedRecord` に対応する。可変フィールドは `fieldValues: Record<string, { raw, normalized }>` にまとめる。全フィールドの値を連結した検索用の列は作らない。キーワード検索では、`SearchQuery.targetFieldNames` で指定したフィールドの `normalized` だけを照合する。詳しくは `implementation_guide.md` のデータモデル節と `requirements.md` の `FR-21` を参照する。
 - 複合主鍵 `serviceId` + `uniqueKey` は、Dexie の複合キー構文
   `[a+b]`（例: `&[serviceId+uniqueKey]`）に対応する。
   仕様は
@@ -80,15 +76,13 @@ IndexedDB の API 概念（DB / Object Store / Transaction）は
 [`upgradeneeded` イベントでスキーマ更新が走る](https://developer.mozilla.org/en-US/docs/Web/API/IDBOpenDBRequest/upgradeneeded_event)
 モデルにある。
 
-このため、可変にする対象は「ストア種類」ではなく「行データ」とし、マイグレーションの軸を単純化している。
+そこで、ストアの種類を固定し、各行のデータを変えられるようにして、スキーマの移行を簡単にしている。
 
-### 全サービスのレコードを 1 ストアに載せる
+### 全サービスのレコードを1つのストアに保存する
 
-論理テナントは `serviceId` 列と複合主鍵の先頭要素で表現する。
-RDB でいえば「テナント ID 付き単一テーブル」に近い設計。
-DevTools 上は 1 ストアに全行が並ぶが、アプリ側では `serviceId` で絞るクエリを基本とする
-（実装:
-[`recordRepository.ts`](../src/lib/repositories/recordRepository.ts)）。
+すべてのサービスのレコードを同じストアに保存し、`serviceId` で区別する。`serviceId` は複合主キーの先頭にも使う。RDB でいえば、テナント ID を持つ単一のテーブルに近い。
+
+DevTools では全サービスのレコードが一緒に並ぶ。[アプリのクエリ](../src/lib/repositories/recordRepository.ts)では、原則として `serviceId` で絞り込む。
 
 ### Dexie は実装技術であり、ドメイン設計とは分けて判断する
 

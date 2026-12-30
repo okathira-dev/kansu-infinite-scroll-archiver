@@ -38,7 +38,7 @@ export function StorageOverviewSectionView({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">
-          ブラウザが報告するストレージ使用量の目安と、サービス別の保存件数です。
+          ブラウザが見積もったストレージ使用量と、サービスごとの保存件数を確認できます。
         </p>
         <Button
           type="button"
@@ -62,7 +62,7 @@ export function StorageOverviewSectionView({
         <CardHeader>
           <CardTitle className="text-base">IndexedDB の使用量（目安）</CardTitle>
           <CardDescription>
-            値は実装依存の近似です。オリジン全体の合計に近く、サービス別のバイト数は取得できません。
+            使用量はこの拡張機能全体の概算で、計算方法はブラウザによって異なります。サービスごとのバイト数は取得できません。
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-2 text-sm">
@@ -73,7 +73,9 @@ export function StorageOverviewSectionView({
             </span>
           </div>
           <div className="flex flex-wrap justify-between gap-2 border-b border-border py-2">
-            <span className="text-muted-foreground">IndexedDB（内訳が取れる環境のみ）</span>
+            <span className="text-muted-foreground">
+              IndexedDB（使用量の内訳を取得できる場合のみ）
+            </span>
             <span className="font-medium tabular-nums">
               {formatStorageBytesLabel(storageEstimate?.indexedDbBytes ?? null)}
             </span>
@@ -91,7 +93,7 @@ export function StorageOverviewSectionView({
         <CardHeader>
           <CardTitle className="text-base">サービス別の保存件数</CardTitle>
           <CardDescription>
-            登録済みサービスごとのレコード件数（IndexedDB 上の実数）です。
+            登録したサービスごとに、IndexedDB に保存されているデータの件数を表示します。
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -129,7 +131,7 @@ export function StorageOverviewSectionView({
           <CardHeader>
             <CardTitle className="text-base">設定にないサービス ID のレコード</CardTitle>
             <CardDescription>
-              設定を削除したあとも IndexedDB に残っている場合に表示されます。
+              設定を削除したあとも IndexedDB にデータが残っている場合は、ここに表示します。
             </CardDescription>
           </CardHeader>
           <CardContent>

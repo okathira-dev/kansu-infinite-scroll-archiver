@@ -43,13 +43,13 @@ export const Default: Story = {
           if (args.isSubmitting) {
             return;
           }
-          updateArgs({ status: "メインUIの表示切替を送信しました" });
+          updateArgs({ status: "タブにメインUIの切り替えを依頼しました" });
         }}
         onTutorial={(kind) =>
           updateArgs({ status: `体験用の${tutorials[kind].label}を開きました` })
         }
         onOpenOptions={() => {
-          updateArgs({ status: "Optionsページを開きました" });
+          updateArgs({ status: "設定画面を開きました" });
         }}
       />
     );
@@ -63,6 +63,6 @@ export const Submitting: Story = {
   },
   args: {
     isSubmitting: true,
-    status: "メインUIの切替を送信中...",
+    status: "メインUIの切り替えを依頼しています…",
   },
 };

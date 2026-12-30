@@ -69,7 +69,7 @@ const fetchMatchedServiceConfig = async (currentUrl: string): Promise<ServiceCon
   }
 
   if (!isSuccessResponse(response)) {
-    console.warn("Kansu: 設定一覧の取得が失敗応答でした", response);
+    console.warn("Kansu: 設定一覧の取得要求にエラーが返りました", response);
     return null;
   }
 
@@ -95,7 +95,7 @@ const fetchRecordCountByServiceId = async (serviceId: string): Promise<number> =
       payload: { serviceId },
     });
     if (!isSuccessResponse(response)) {
-      console.warn("Kansu: 保存件数の取得が失敗応答でした", response);
+      console.warn("Kansu: 保存件数の取得要求にエラーが返りました", response);
       return 0;
     }
     const data = response.data as { count?: unknown };
@@ -127,7 +127,7 @@ const sendBulkUpsert = async (records: ExtractedRecord[]): Promise<BulkUpsertSum
     }
     return summary;
   } catch (error) {
-    console.error("Kansu: 一括保存の送信に失敗しました", error);
+    console.error("Kansu: 一括保存の要求を送信できませんでした", error);
     return null;
   }
 };
@@ -189,7 +189,7 @@ const observeConfig = async (
         },
       });
     } catch (error) {
-      console.warn("Kansu: 監視状態通知の送信に失敗しました", error);
+      console.warn("Kansu: 監視状態を通知できませんでした", error);
     }
   };
 
