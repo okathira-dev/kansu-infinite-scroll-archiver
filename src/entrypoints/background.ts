@@ -10,6 +10,7 @@ import {
   isMonitoringStateMessage,
   MessageRouter,
 } from "@/lib/messages";
+import { respondToRequest } from "@/lib/messages/respondToRequest";
 import { RecordRepository, ServiceConfigRepository } from "@/lib/repositories";
 
 const CONFIG_MUTATING_MESSAGE_TYPES = new Set([
@@ -176,41 +177,26 @@ export default defineBackground(() => {
       messageType !== null && CONFIG_MUTATING_MESSAGE_TYPES.has(messageType);
     const senderTabId = getSenderTabId(sender);
 
-    void router
-      .handleRaw(message)
-      .then(async (response) => {
-        sendResponse(response);
-        if (response.ok && shouldNotifyConfigUpdate) {
-          void notifyConfigsUpdated();
+    void respondToRequest(router.handleRaw(message), sendResponse, async (response) => {
+      if (shouldNotifyConfigUpdate) {
+        void notifyConfigsUpdated();
+      }
+      if (messageType === "records/bulkUpsert" && senderTabId !== null && response.data) {
+        const processed = getBulkUpsertProcessedCount(response.data);
+        const serviceId = getBulkUpsertServiceId(message);
+        if (processed && serviceId) {
+          const total = await recordRepository.countByServiceId(serviceId);
+          const config = await serviceConfigRepository.findById(serviceId);
+          if (!config?.enabled) return;
+          badgeStateManager.setStoredRecordTotal(senderTabId, {
+            serviceId,
+            total,
+            notificationSettings: config.notificationSettings,
+          });
+          await syncTabBadge(senderTabId);
         }
-        if (
-          response.ok &&
-          messageType === "records/bulkUpsert" &&
-          senderTabId !== null &&
-          response.data
-        ) {
-          const processed = getBulkUpsertProcessedCount(response.data);
-          const serviceId = getBulkUpsertServiceId(message);
-          if (processed && serviceId) {
-            const config = await serviceConfigRepository.findById(serviceId);
-            if (!config) return;
-            const total = await recordRepository.countByServiceId(serviceId);
-            badgeStateManager.setStoredRecordTotal(senderTabId, {
-              serviceId,
-              total,
-              notificationSettings: config.notificationSettings,
-            });
-            await syncTabBadge(senderTabId);
-          }
-        }
-      })
-      .catch((error: unknown) => {
-        sendResponse(
-          createErrorResponse("INTERNAL_ERROR", "unexpected runtime error", {
-            reason: error instanceof Error ? error.message : "unknown",
-          }),
-        );
-      });
+      }
+    });
 
     // 非同期レスポンスを返すため true を返す。
     return true;

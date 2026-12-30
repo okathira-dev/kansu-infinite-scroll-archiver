@@ -132,7 +132,7 @@ Service Worker 側は **受信ログ・例外確認**のためにコンソール
 
 通常のページ閲覧だけでは IndexedDB にサービス設定が無いことが多く、その場合 **Content Script は何もしない**。設定を入れたい **開発者**は次を実行する。
 
-Options UI が未整備の間は、**拡張のコンテキスト**（Popup を検証表示した DevTools、またはページ上でコンソールを Content script に切り替えた状態）から、次のように **`chrome.runtime.sendMessage` をコンソールに貼り付けて**設定を保存する。`urlPatterns` は **いま開いているページの URL** と一致させる（ワイルドカード `*` 可。`<all_urls>` も可）。
+手動で設定を試すには、**拡張のコンテキスト**（Popup を検証表示した DevTools、またはページ上でコンソールを Content script に切り替えた状態）から、次のように **`chrome.runtime.sendMessage` をコンソールに貼り付けて**設定を保存する。`urlPatterns` は **いま開いているページの URL** と一致させる（ワイルドカード `*` 可。`<all_urls>` も可）。
 
 ```js
 chrome.runtime.sendMessage(
@@ -152,6 +152,10 @@ chrome.runtime.sendMessage(
         { name: "digits", selector: ".title", type: "regex", regex: "(\\d+)" },
       ],
       enabled: true,
+      notificationSettings: {
+        badge: { showMonitoringIndicator: true, showTotalSavedCount: true },
+        toast: { enabled: true, showIncrementCount: true },
+      },
       updatedAt: new Date().toISOString(),
     },
   },
@@ -165,7 +169,7 @@ chrome.runtime.sendMessage(
 );
 ```
 
-保存後、**開発者が対象タブをリロード**する（Content Script はページ読み込み時に起動する。手動 `save` だけでは、すでに注入済みのタブでは Content Script は自動では再実行されない）。`VALIDATION_ERROR` が返る場合は `src/lib/types/validation.ts` の `validateServiceConfig` に沿って必須項目・`uniqueKeyField` と `fieldRules[].name` の整合を直す。
+設定保存後は、Content Script が動作中のタブにも設定更新が通知される。拡張の読み込み前から開いていたタブはリロードする。`VALIDATION_ERROR` が返る場合は `src/lib/types/validation.ts` の `validateServiceConfig` に沿って必須項目・`uniqueKeyField` と `fieldRules[].name` の整合を直す。
 
 上の `example.com` 用ペイロードはスキーマ確認向きで、**実 DOM には `.item` が無い**ため、そのままでは抽出件数は増えない。
 
@@ -176,7 +180,7 @@ chrome.runtime.sendMessage(
 #### 手順の概要
 
 1. 拡張コンテキストのコンソールで、下の `configs/save` を実行する（`updatedAt` は実行時の ISO 文字列に置き換えてよい）。
-2. **Hacker News のタブを開いた状態で**そのタブをリロードする（`urlPatterns` が一致し、Content Script が起動する）。
+2. Hacker News のトップページを開く。
 3. Popup 等の DevTools から IndexedDB の `records` を見て、`serviceId` が `service-hn-demo` の行が増えているか確認する。
 
 **設定例（`configs/save` の `payload`）**
@@ -197,6 +201,10 @@ chrome.runtime.sendMessage(
         { name: "title", selector: "span.titleline > a", type: "text" },
       ],
       enabled: true,
+      notificationSettings: {
+        badge: { showMonitoringIndicator: true, showTotalSavedCount: true },
+        toast: { enabled: true, showIncrementCount: true },
+      },
       updatedAt: new Date().toISOString(),
     },
   },
@@ -261,6 +269,10 @@ chrome.runtime.sendMessage(
         { name: "digits", selector: ".title", type: "regex", regex: "(\\d+)" },
       ],
       enabled: true,
+      notificationSettings: {
+        badge: { showMonitoringIndicator: true, showTotalSavedCount: true },
+        toast: { enabled: true, showIncrementCount: true },
+      },
       updatedAt: new Date().toISOString(),
     },
   },

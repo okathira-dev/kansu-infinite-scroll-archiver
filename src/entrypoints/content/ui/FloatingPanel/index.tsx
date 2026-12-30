@@ -85,7 +85,7 @@ export function FloatingPanel({ children, onClose }: { children: ReactNode; onCl
           id="kansu-main-panel"
           aria-label="Kansu アーカイブ検索"
           style={rect}
-          className="flex flex-col rounded-xl border bg-card text-card-foreground shadow-xl"
+          className="flex flex-col rounded-xl border bg-card font-sans text-card-foreground shadow-xl"
         >
           <div className="flex items-center gap-2 border-b px-4 py-2">
             <button

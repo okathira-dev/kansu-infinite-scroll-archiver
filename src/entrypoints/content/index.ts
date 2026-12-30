@@ -6,7 +6,7 @@ import { ArchiveSaveToast } from "./feature/ArchiveSaveToast";
 import { MainPanel } from "./feature/MainPanel";
 /** Shadow DOM 用のスタイル束。理由・追記方針は `./ui/style.css` 先頭コメント参照。 */
 import "./ui/style.css";
-import { startContentEngine } from "./engine";
+import { createContentEngine } from "./engine";
 
 const TOGGLE_MAIN_UI_MESSAGE_TYPE = "kansu/toggleMainUi";
 const CONFIGS_UPDATED_EVENT_NAME = "kansu:configs-updated";
@@ -23,6 +23,7 @@ export default defineContentScript({
   matches: ["<all_urls>"],
   cssInjectionMode: "ui",
   async main(ctx) {
+    const engine = createContentEngine();
     let isMounted = false;
     let pendingToggleCount = 0;
     let toggleMainUi: (() => void) | null = null;
@@ -30,7 +31,7 @@ export default defineContentScript({
     const messageListener = (message: unknown) => {
       if (isConfigsUpdatedMessage(message)) {
         window.dispatchEvent(new CustomEvent(CONFIGS_UPDATED_EVENT_NAME));
-        return Promise.resolve({ ok: true, propagated: true });
+        return engine.refresh().then(() => ({ ok: true, propagated: true }));
       }
       if (!isToggleMainUiMessage(message)) {
         return undefined;
@@ -63,7 +64,7 @@ export default defineContentScript({
     });
     notificationUi.mount();
 
-    await startContentEngine();
+    await engine.refresh();
 
     const ui = await createShadowRootUi(ctx, {
       name: "kansu-main-ui",

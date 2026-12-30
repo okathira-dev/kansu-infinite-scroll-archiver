@@ -28,6 +28,9 @@ importers:
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
+      css-selector-parser:
+        specifier: ^4.0.0
+        version: 4.0.0
       dexie:
         specifier: ^4.4.7
         version: 4.4.7
@@ -2705,6 +2708,10 @@ packages:
   css-select@7.0.0:
     resolution: {integrity: sha512-snmjEVXy+1LnwXdxhYvTMj1d9tOh4HxkA1YmoayVBeeyR2C14Pum7fcxJIm4SswYspVy866eYNwlH6xC3/VH5g==}
     engines: {node: '>=20.19.0'}
+
+  css-selector-parser@4.0.0:
+    resolution: {integrity: sha512-c3ChoVdPutR+4qHYFUjWFhkuskMG/1QKmk1DaQIg9JQqAAaCrcbQGliNtLsxmiKKtb7zxOqx5nKYxkPjuTZQWw==}
+    engines: {node: '>=18'}
 
   css-tree@3.2.1:
     resolution: {integrity: sha512-X7sjQzceUhu1u7Y/ylrRZFU2FS6LRiFVp6rKLPg23y3x3c3DOKAwuXGDp+PAGjh6CSnCjYeAul8pcT8bAl+lSA==}
@@ -7090,6 +7097,8 @@ snapshots:
       domhandler: 6.0.1
       domutils: 4.1.2
       nth-check: 3.0.1
+
+  css-selector-parser@4.0.0: {}
 
   css-tree@3.2.1:
     dependencies:

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createTestDb } from "@/lib/db/createTestDb";
 import { normalizeForSearch } from "@/lib/search/textNormalization";
+import { createTutorialConfig } from "@/lib/tutorial";
 import type { ExtractedRecord, SearchQuery } from "@/lib/types";
 import { RecordRepository } from "./recordRepository";
 
@@ -24,11 +25,17 @@ const createRecord = (params: {
   },
 });
 
-const createRepository = () => new RecordRepository(createTestDb());
+const createRepository = async (...ids: string[]) => {
+  const db = createTestDb();
+  await db.serviceConfigs.bulkAdd(
+    (ids.length ? ids : ["service-1"]).map((id) => ({ ...createTutorialConfig(), id })),
+  );
+  return new RecordRepository(db);
+};
 
 describe("RecordRepository", () => {
   it("同一主キーの upsert を更新として集計できる", async () => {
-    const repository = createRepository();
+    const repository = await createRepository();
     await repository.bulkUpsert([
       createRecord({ serviceId: "service-1", uniqueKey: "r1", title: "初期タイトル" }),
     ]);
@@ -49,7 +56,7 @@ describe("RecordRepository", () => {
   });
 
   it("複合キーの区切りと同じ文字が値に含まれても別のレコードとして集計する", async () => {
-    const repository = createRepository();
+    const repository = await createRepository("a::b", "a");
     const first = createRecord({ serviceId: "a::b", uniqueKey: "c", title: "1" });
     const second = createRecord({ serviceId: "a", uniqueKey: "b::c", title: "2" });
     expect(await repository.bulkUpsert([first, second, first])).toEqual({
@@ -60,7 +67,7 @@ describe("RecordRepository", () => {
   });
 
   it("countByServiceId が保存件数を返す", async () => {
-    const repository = createRepository();
+    const repository = await createRepository("svc-a", "svc-b");
     await repository.bulkUpsert([
       createRecord({ serviceId: "svc-a", uniqueKey: "a1", title: "t1" }),
       createRecord({ serviceId: "svc-a", uniqueKey: "a2", title: "t2" }),
@@ -72,7 +79,7 @@ describe("RecordRepository", () => {
   });
 
   it("countAllByServiceId がサービス ID ごとの件数を返す", async () => {
-    const repository = createRepository();
+    const repository = await createRepository("svc-a", "svc-b");
     await repository.bulkUpsert([
       createRecord({ serviceId: "svc-a", uniqueKey: "a1", title: "t1" }),
       createRecord({ serviceId: "svc-a", uniqueKey: "a2", title: "t2" }),
@@ -85,7 +92,7 @@ describe("RecordRepository", () => {
   });
 
   it("bulkPut が途中で失敗した場合に transaction をロールバックする", async () => {
-    const repository = createRepository();
+    const repository = await createRepository();
     const invalidRecord = {
       ...createRecord({ serviceId: "service-1", uniqueKey: "r2", title: "invalid" }),
       uniqueKey: undefined as unknown as string,
@@ -103,7 +110,7 @@ describe("RecordRepository", () => {
   });
 
   it("ページネーション境界値で total を維持しつつ結果件数を正しく返す", async () => {
-    const repository = createRepository();
+    const repository = await createRepository();
     await repository.bulkUpsert([
       createRecord({ serviceId: "service-1", uniqueKey: "r1", title: "A" }),
       createRecord({ serviceId: "service-1", uniqueKey: "r2", title: "B" }),
@@ -130,7 +137,7 @@ describe("RecordRepository", () => {
   });
 
   it("targetFieldNames で指定したフィールドのみを検索対象にする", async () => {
-    const repository = createRepository();
+    const repository = await createRepository();
     await repository.bulkUpsert([
       createRecord({ serviceId: "service-1", uniqueKey: "foo-1", title: "Alpha" }),
       createRecord({ serviceId: "service-1", uniqueKey: "bar-1", title: "foo headline" }),
@@ -159,22 +166,5 @@ describe("RecordRepository", () => {
     });
     expect(idOnly.total).toBe(1);
     expect(idOnly.records[0]?.uniqueKey).toBe("foo-1");
-  });
-
-  it("サービス単位でレコードを削除できる", async () => {
-    const repository = createRepository();
-    await repository.bulkUpsert([
-      createRecord({ serviceId: "service-1", uniqueKey: "r1", title: "A" }),
-      createRecord({ serviceId: "service-1", uniqueKey: "r2", title: "B" }),
-      createRecord({ serviceId: "service-2", uniqueKey: "r1", title: "C" }),
-    ]);
-
-    const deleted = await repository.deleteByServiceId("service-1");
-    expect(deleted).toBe(2);
-
-    const service1Records = await repository.listByServiceId("service-1");
-    const service2Records = await repository.listByServiceId("service-2");
-    expect(service1Records).toHaveLength(0);
-    expect(service2Records).toHaveLength(1);
   });
 });

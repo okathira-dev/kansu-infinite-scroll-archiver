@@ -21,8 +21,14 @@ const collator = new Intl.Collator("ja", { numeric: true, sensitivity: "base" })
 export class RecordRepository {
   constructor(private readonly db: KansuDb) {}
 
-  async bulkUpsert(records: ExtractedRecord[]): Promise<BulkUpsertResult> {
-    return this.db.transaction("rw", this.db.records, () => this.writeRecords(records));
+  /** 設定変更と書き込みを直列化し、停止後に届いた抽出結果を保存しない。 */
+  async bulkUpsert(records: ExtractedRecord[]): Promise<BulkUpsertResult | null> {
+    return this.db.transaction("rw", this.db.serviceConfigs, this.db.records, async () => {
+      const ids = [...new Set(records.map((record) => record.serviceId))];
+      const configs = await this.db.serviceConfigs.bulkGet(ids);
+      if (configs.some((config) => !config?.enabled)) return null;
+      return this.writeRecords(records);
+    });
   }
 
   async search(query: SearchQuery): Promise<SearchResult> {
@@ -74,22 +80,28 @@ export class RecordRepository {
     return counts;
   }
 
-  async deleteByServiceId(serviceId: string): Promise<number> {
-    return this.db.records.where("serviceId").equals(serviceId).delete();
-  }
-
   /**
    * 検証済み `ImportPayload` を 1 トランザクションで反映（`NFR-12`）。
    * 設定は上書き put、レコードは `bulkPut` で upsert。件数は `FR-42` 通知用に集計する。
    */
   async importPayload(payload: ImportPayload): Promise<ImportResult> {
+    // 外部ファイル内の検索値は信用せず、書き込み前に表示値から再生成する。
+    const records = payload.records.map((record) => ({
+      ...record,
+      fieldValues: Object.fromEntries(
+        Object.entries(record.fieldValues).map(([name, { raw }]) => [
+          name,
+          { raw, normalized: normalizeForSearch(raw) },
+        ]),
+      ),
+    }));
     const summary = await this.db.transaction(
       "rw",
       this.db.serviceConfigs,
       this.db.records,
       async () => {
         await this.db.serviceConfigs.put(payload.service);
-        return this.writeRecords(payload.records);
+        return this.writeRecords(records);
       },
     );
 

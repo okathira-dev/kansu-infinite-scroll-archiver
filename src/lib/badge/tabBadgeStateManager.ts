@@ -40,7 +40,8 @@ export class TabBadgeStateManager {
 
   setMonitoring(tabId: number, input: SetMonitoringInput): void {
     if (!input.active) {
-      this.stateByTabId.delete(tabId);
+      if (this.stateByTabId.get(tabId)?.serviceId === input.serviceId)
+        this.stateByTabId.delete(tabId);
       return;
     }
 
@@ -63,7 +64,9 @@ export class TabBadgeStateManager {
       return;
     }
 
-    const totalSaved = Math.max(0, Math.floor(input.total));
+    const current = this.stateByTabId.get(tabId);
+    if (current && current.serviceId !== input.serviceId) return;
+    const totalSaved = Math.floor(input.total);
 
     this.stateByTabId.set(tabId, {
       serviceId: input.serviceId,

@@ -68,9 +68,8 @@ a:hover {
   color: #954422;
 }
 .brand {
-  font:
-    700 1.75rem Georgia,
-    serif;
+  font-weight: 700;
+  font-size: 1.75rem;
   letter-spacing: -0.03em;
   gap: 0.55rem;
 }
@@ -141,7 +140,6 @@ small {
   align-items: center;
 }
 .hero h1 {
-  font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
   font-size: clamp(2.15rem, 4.7vw, 3.95rem);
   line-height: 1.4;
   letter-spacing: -0.035em;
@@ -226,9 +224,8 @@ figure {
   border-top: 1px solid #e1e6df;
 }
 .book b {
-  font:
-    1rem / 3.3 Georgia,
-    serif;
+  font-size: 1rem;
+  line-height: 3.3;
   min-width: 2.65rem;
   text-align: center;
   background: var(--green);
@@ -270,9 +267,9 @@ figcaption {
   display: block;
   counter-increment: step;
   content: counter(step, decimal-leading-zero);
-  font:
-    italic 1.5rem / 2.3 Georgia,
-    serif;
+  font-size: 1.5rem;
+  line-height: 2.3;
+  font-weight: 600;
   color: #a44123;
 }
 aside {
@@ -385,7 +382,6 @@ main:has(#books) {
   gap: 1rem 5%;
 }
 .intro h1 {
-  font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
   font-size: clamp(1.65rem, 4vw, 2.75rem);
 }
 .intro p:last-child {
@@ -463,19 +459,17 @@ main:has(#books) {
 .volume h3 {
   grid-column: 1 / -1;
   grid-row: 2;
-  font:
-    700 clamp(1rem, 1.9vw, 1.3rem) / 1.5 "Yu Mincho",
-    "Hiragino Mincho ProN",
-    serif;
+  font-size: clamp(1rem, 1.9vw, 1.3rem);
+  font-weight: 700;
+  line-height: 1.5;
   margin: 0.75em 6% 0.4em 9%;
 }
 .number {
   grid-column: 2;
   margin-right: 1em;
   color: #9d4923;
-  font:
-    italic 1rem Georgia,
-    serif;
+  font-size: 1rem;
+  font-weight: 600;
 }
 .genre {
   grid-row: 3;
