@@ -45,7 +45,7 @@ export function PopupApp() {
 
   const handleToggleMainUi = async () => {
     setIsSubmitting(true);
-    setStatus("メインUIの切替を送信中...");
+    setStatus("メインUIの切り替えを依頼しています…");
     try {
       const targetTabIds = await resolveCandidateTabIds();
       if (targetTabIds.length === 0) {
@@ -65,16 +65,16 @@ export function PopupApp() {
       }
 
       if (!sent) {
-        setStatus("メインUI切替の送信先タブが見つかりませんでした");
+        setStatus("メインUIを切り替えられるタブが見つかりませんでした");
         return;
       }
 
-      setStatus("メインUIの表示切替を送信しました");
+      setStatus("タブにメインUIの切り替えを依頼しました");
     } catch (error) {
       setStatus(
         error instanceof Error
-          ? `送信に失敗しました: ${error.message}`
-          : "送信に失敗しました: unknown error",
+          ? `切り替えの要求を送信できませんでした（${error.message}）`
+          : "切り替えの要求を送信できませんでした。原因は不明です。",
       );
     } finally {
       setIsSubmitting(false);
@@ -103,12 +103,12 @@ export function PopupApp() {
   const handleOpenOptions = async () => {
     try {
       await browser.runtime.openOptionsPage();
-      setStatus("Optionsページを開きました");
+      setStatus("設定画面を開きました");
     } catch (error) {
       setStatus(
         error instanceof Error
-          ? `Optionsページを開けませんでした: ${error.message}`
-          : "Optionsページを開けませんでした: unknown error",
+          ? `設定画面を開けませんでした（${error.message}）`
+          : "設定画面を開けませんでした。原因は不明です。",
       );
     }
   };

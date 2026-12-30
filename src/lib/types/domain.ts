@@ -29,7 +29,7 @@ export interface ServiceBadgeNotificationSettings {
 
 /** トースト通知のサービス別設定。 */
 export interface ServiceToastNotificationSettings {
-  /** 保存時トーストを表示する。 */
+  /** 保存時にトーストで通知する。 */
   enabled: boolean;
   /** 今回の内訳（新規件数・更新件数・処理件数）をトーストに表示する。 */
   showIncrementCount: boolean;

@@ -28,7 +28,7 @@ test("Popup: メインUI切替メッセージを現在タブへ送信できる",
   await popup.clickToggleMainUi();
   await expect
     .poll(async () => await popup.getStatusText(), { timeout: E2E_STEP_TIMEOUT_MS })
-    .toBe("メインUIの表示切替を送信しました");
+    .toBe("タブにメインUIの切り替えを依頼しました");
 
   await expect(page.locator("#kansu-main-panel")).toBeVisible({ timeout: E2E_STEP_TIMEOUT_MS });
   await popupPage.close();

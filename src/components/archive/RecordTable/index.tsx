@@ -50,7 +50,7 @@ export function RecordTable({
     }
   }
   if (fieldNames.length === 0) {
-    return <p className="text-sm text-muted-foreground">表示対象フィールドがありません。</p>;
+    return <p className="text-sm text-muted-foreground">表示するフィールドがありません。</p>;
   }
 
   return (

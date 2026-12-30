@@ -280,7 +280,7 @@ function App() {
     }
     notifySuccess(
       deleteRecords
-        ? `設定を削除しました（関連レコード ${response.deletedRecords} 件を削除）`
+        ? `設定と関連レコード ${response.deletedRecords} 件を削除しました`
         : "設定を削除しました",
     );
     setDeleteDialogConfigId(null);
@@ -328,7 +328,7 @@ function App() {
     }
 
     notifySuccess(
-      `インポートしました（処理: ${response.data.imported} / 新規: ${response.data.created} / 更新: ${response.data.updated}）。`,
+      `${response.data.imported} 件をインポートしました（新規 ${response.data.created} 件、更新 ${response.data.updated} 件）。`,
     );
     setImportFile(null);
     if (importFileInputRef.current) {
@@ -343,7 +343,7 @@ function App() {
         <header className="space-y-1">
           <h1 className="text-2xl font-semibold">Kansu 設定</h1>
           <p className="text-sm text-muted-foreground">
-            サービス設定・データ管理・ストレージの目安をまとめて管理します。
+            サービスの設定や保存データの管理、ストレージ使用量の確認ができます。
           </p>
         </header>
 
@@ -410,7 +410,7 @@ function App() {
                 <CardHeader>
                   <CardTitle className="text-base">グローバル設定</CardTitle>
                   <CardDescription>
-                    今後のフェーズで、デフォルトページサイズ等の共通設定を追加予定です。
+                    今後、1ページに表示する件数の初期値など、共通の設定を追加する予定です。
                   </CardDescription>
                 </CardHeader>
               </Card>
@@ -434,7 +434,8 @@ function App() {
                   {editingConfigId ? "サービス設定を編集" : "サービス設定を追加"}
                 </DialogTitle>
                 <DialogDescription>
-                  抽出対象DOMのセレクタとフィールド抽出ルールを入力してください。
+                  どの範囲から何を保存するかを、CSS
+                  セレクタとフィールドごとの抽出ルールで指定してください。
                 </DialogDescription>
               </DialogHeader>
               <div className="min-h-0 flex-1 overflow-y-auto">
@@ -605,7 +606,7 @@ function App() {
           <DialogHeader>
             <DialogTitle>設定を削除しますか？</DialogTitle>
             <DialogDescription>
-              この操作は取り消せません。必要なら関連レコードも同時に削除できます。
+              設定だけを削除すると、保存データは残ります。データも消すには「関連レコードも削除する」を選んでください。削除は取り消せません。
             </DialogDescription>
           </DialogHeader>
           <div className="flex items-center gap-2">

@@ -1,21 +1,20 @@
-# Kansu (巻子) — infinite scroll archiver
+# Kansu（巻子） - Infinite Scroll Archiver
 
-Kansu は、無限スクロール型ページからデータを抽出し、ローカル（IndexedDB）に保存して検索・整理するブラウザ拡張機能です。
+Kansu は、無限スクロールのページから指定した情報を取り出し、ブラウザ内の IndexedDB に保存する拡張機能です。保存した内容は後から検索・整理できます。
 
 [公式サイト](https://okathira.github.io/kansu-infinite-scroll-archiver/) ・ [使い方](https://okathira.github.io/kansu-infinite-scroll-archiver/guide/) ・ [サイトの更新手順](docs/site.md)
 
 ## できること
 
-- ユーザー定義ルール（CSS セレクタ等）に基づくデータ抽出
-- IndexedDB への保存と検索・ソート・ページネーション
-- データ/設定のインポート・エクスポート
+- CSS セレクタなどを使って、ページから取り出す情報を指定できます。
+- 保存したデータを検索したり、並べ替えてページごとに表示したりできます。
+- 設定とデータをインポート・エクスポートできます。
 
 ## 前提環境
 
-- Node.js（`package.json` の `engines.node`。CI の `actions/setup-node` も同フィールドを参照）
-- pnpm（`package.json` の `packageManager`。Corepack 利用時は `corepack enable` 後にバージョンが揃う）
-- CI のセットアップは `.github/actions/setup-node-pnpm` に集約（Node は `engines.node`、pnpm は `packageManager` を参照）。
-- Google Chrome（主要サポート対象）
+主な対象ブラウザは Google Chrome です。Node.js と pnpm のバージョンは `package.json` の `engines.node` と `packageManager` に合わせます。Corepack を使う場合は `corepack enable` を実行します。
+
+CI でも [.github/actions/setup-node-pnpm](.github/actions/setup-node-pnpm/action.yml) が同じ項目を参照します。Node.js のセットアップには `actions/setup-node` を使います。
 
 ## セットアップ
 
@@ -43,17 +42,18 @@ pnpm dev
 
 ### 開発時デバッグの注意点（要点）
 
-- `runtime.sendMessage` の手動テストは、Service Worker ではなく Popup / Content / Options 側のコンソールから送る（SW コンソールからは受信先不在エラーになることがある）。
-- IndexedDB（`kansu-archive`）の確認は Popup/Options 側の DevTools の `Application > IndexedDB` を優先する（SW 側では `No IndexedDB detected` と表示される場合がある）。
-- Service Worker の DevTools は、受信ログ・例外確認・ライフサイクル挙動の確認用途として使う。
-- 詳細手順は [WXT 開発モードのデバッグ・動作確認](docs/wxt-dev-debug.md) を参照。
+`runtime.sendMessage` を手動で試すときは、Popup、Content Script、Options のいずれかのコンソールから送信する。Service Worker のコンソールから送ると、受信先が見つからないことがある。
+
+IndexedDB（`kansu-archive-v1`）は、まず Popup または Options の DevTools で `Application > IndexedDB` を開いて確認する。Service Worker 側では `No IndexedDB detected` と表示されることがある。
+
+Service Worker の DevTools では、受信ログ、例外、起動や停止の様子を確認する。詳しくは [WXT 開発モードのデバッグ・動作確認](docs/wxt-dev-debug.md) を参照。
 
 ## 依存関係の更新
 
-バージョンの正本は `package.json` と `pnpm-lock.yaml` とする。
+依存関係のバージョンは `package.json` と `pnpm-lock.yaml` で管理する。
 
 1. `pnpm outdated` で差分を確認する。
-2. メジャーアップは各パッケージの CHANGELOG / マイグレーションガイドを読んでから行う。
+2. メジャーバージョンの更新は各パッケージの CHANGELOG / マイグレーションガイドを読んでから行う。
 3. 範囲内だけ更新する場合は `pnpm update`。`package.json` の版を上げる場合は `pnpm dlx npm-check-updates` 等でもよい。
 4. `@biomejs/biome` を上げたら `biome.json` の `$schema` を同じ版に合わせる。Tailwind v4 構文を使う CSS がある場合は `css.parser.tailwindDirectives` の要否を確認する。
 5. `@playwright/test` を上げたら `pnpm exec playwright install`（CI と同様に `--with-deps` が必要な環境もある）。
@@ -61,8 +61,8 @@ pnpm dev
 
 ## サプライチェーン対策
 
-- GitHub Actions の外部 `uses:` はタグではなくフル SHA で固定する
-- 依存インストール時の検疫として `pnpm-workspace.yaml` の `minimumReleaseAge: 4320`（3日）を有効化している。
+- GitHub Actions で外部のアクションを使うときは、`uses:` にコミットの SHA を40桁すべて指定する。
+- 公開直後のパッケージをインストールしないよう、 `pnpm-workspace.yaml` の `minimumReleaseAge: 4320`（3日）を有効化している。
 - Dependabot は `.github/dependabot.yml` で `npm` と `github-actions` の両方に `cooldown: 3 days` を設定している。
 - CI の依存取得は `.github/actions/setup-node-pnpm` 内で Takumi Guard（匿名モード）を有効化してから `pnpm install` を実行する。
 

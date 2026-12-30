@@ -81,7 +81,7 @@ test("メインUI: 前面で位置と寸法を変更し、検索・ソート・�
   await popup.clickToggleMainUi();
   await expect
     .poll(async () => await popup.getStatusText(), { timeout: E2E_STEP_TIMEOUT_MS })
-    .toBe("メインUIの表示切替を送信しました");
+    .toBe("タブにメインUIの切り替えを依頼しました");
   await popupPage.close();
 
   const mainPanel = await waitForMainPanel(page);
