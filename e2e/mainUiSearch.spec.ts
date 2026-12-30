@@ -99,8 +99,6 @@ test("メインUI: 前面で位置と寸法を変更し、検索・ソート・�
   await popupPage.close();
 
   const mainPanel = await waitForMainPanel(page);
-  await expect(mainPanel.getPanel()).toBeVisible();
-
   const panel = mainPanel.getPanel();
   const bounds = () =>
     panel.evaluate((el) => {

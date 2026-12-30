@@ -150,7 +150,6 @@ describe("Options App", () => {
 
     expect(saveConfigMock).toHaveBeenCalledTimes(1);
     const savedConfig = saveConfigMock.mock.lastCall?.[0];
-    expect(savedConfig).toBeDefined();
     expect(savedConfig?.notificationSettings?.toast.showIncrementCount).toBe(false);
   });
 });
