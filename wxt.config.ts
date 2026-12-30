@@ -8,6 +8,9 @@ const fixturePort = process.env.FIXTURE_PORT ?? "41731";
 // See https://wxt.dev/api/config.html
 export default defineConfig({
   srcDir: "src",
+  manifest: {
+    name: "Kansu - Infinite Scroll Archiver",
+  },
   modules: ["@wxt-dev/module-react"],
   ...(shouldOpenFixture
     ? {
