@@ -27,7 +27,7 @@
 
 画像を差し替えるときは次のファイルを使います。審査提出時の `store/0.2.0/` は比較用に残しています。
 
-ショップアイコンの原画は公式サイトのファビコンとヘッダーで使う [mark.svg](../site/mark.svg) です。原画を変更したら、Playwright の Chromium を用意し、`node scripts/export-shopicon.mjs` で登録用の PNG を書き出します。
+拡張機能とショップのアイコン、公式サイトのファビコンとヘッダーには共通の [mark.svg](../site/mark.svg) を使います。原画を変更したら、Playwright の Chromium を用意し、`node scripts/export-shopicon.mjs` で [拡張機能用の PNG](../public/icon/) とショップアイコンを書き出します。128 px 版はショップと拡張機能で同一です。
 
 | 登録欄 | ファイル | 形式 |
 | --- | --- | --- |
