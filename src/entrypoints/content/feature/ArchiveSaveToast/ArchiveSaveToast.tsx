@@ -1,33 +1,15 @@
 import { useEffect } from "react";
 import { notifySuccess } from "@/components/ui/Toaster";
-import { SAVE_SUMMARY_EVENT_NAME, type SaveSummaryEventDetail } from "@/lib/messages/systemEvents";
+import {
+  isSaveSummaryEventDetail,
+  SAVE_SUMMARY_EVENT_NAME,
+  type SaveSummaryEventDetail,
+} from "@/lib/messages/systemEvents";
 import {
   ArchiveSaveToastView,
   ArchiveSaveToastViewport,
   buildArchiveSaveToastTitle,
 } from "./ArchiveSaveToastView";
-import { isSaveSummaryNumericFields } from "./saveSummaryNumericFields";
-
-/** `CustomEvent` の detail が保存サマリかどうかを判定する。 */
-export const isArchiveSaveToastDetail = (value: unknown): value is SaveSummaryEventDetail => {
-  if (typeof value !== "object" || value === null) {
-    return false;
-  }
-  const record = value as Record<string, unknown>;
-  if (typeof record.serviceId !== "string") {
-    return false;
-  }
-  if (typeof record.serviceName !== "string") {
-    return false;
-  }
-  if (!isSaveSummaryNumericFields(value)) {
-    return false;
-  }
-  if (typeof record.notificationSettings !== "object" || record.notificationSettings === null) {
-    return false;
-  }
-  return true;
-};
 
 /** 保存サマリを View 設定に従ってトースト表示する。 */
 export const showArchiveSaveToast = (detail: SaveSummaryEventDetail): void => {
@@ -57,7 +39,7 @@ export function ArchiveSaveToast() {
   useEffect(() => {
     const handleSaveSummary = (event: Event) => {
       const detail = (event as CustomEvent<unknown>).detail;
-      if (!isArchiveSaveToastDetail(detail)) {
+      if (!isSaveSummaryEventDetail(detail)) {
         return;
       }
       showArchiveSaveToast(detail);

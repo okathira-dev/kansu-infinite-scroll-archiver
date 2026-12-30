@@ -1,6 +1,5 @@
 export {
   ArchiveSaveToast,
-  isArchiveSaveToastDetail,
   showArchiveSaveToast,
 } from "./ArchiveSaveToast";
 export {

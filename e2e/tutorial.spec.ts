@@ -100,6 +100,7 @@ test("体験用の本棚で初回と追加分の書名と表紙 URL を取り込
   await panel.getByPlaceholder("キーワードを入力").fill("海");
   await expect(panel.locator("canvas")).toHaveCount(6);
   await expect(panel.getByRole("img", { name: "『海と雲のあいだ』の表紙" })).toBeVisible();
+  // 検索パネルは本棚の読み込み済み画像を使い、再取得しない。
   expect(coverRequests).toBe(24);
   expect(unexpected).toEqual([]);
 });

@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { E2E_BACKGROUND_SYNC_TIMEOUT_MS, E2E_STEP_TIMEOUT_MS } from "./constants";
+import { createFeedConfig } from "./feedConfig";
 import { expect, sendRuntimeMessage, test } from "./fixtures";
 import { waitForMainPanel } from "./pages/mainPanel";
 import { openPopup } from "./pages/popup";
@@ -57,22 +58,7 @@ test("メインUI: 前面で位置と寸法を変更し、検索・ソート・�
     extensionId,
     {
       type: "configs/save",
-      payload: {
-        id: serviceId,
-        name: "E2E Main UI Fixture",
-        urlPatterns: ["https://example.com/kansu-e2e/*"],
-        observeRootSelector: "#feed",
-        itemSelector: ".item",
-        uniqueKeyField: "link",
-        fieldRules: [
-          { name: "link", selector: ".link", type: "linkUrl" },
-          { name: "title", selector: ".title", type: "text" },
-          { name: "thumbnail", selector: ".thumb", type: "imageUrl" },
-          { name: "digits", selector: ".title", type: "regex", regex: "(\\d+)" },
-        ],
-        enabled: true,
-        updatedAt: new Date().toISOString(),
-      },
+      payload: createFeedConfig(serviceId, "E2E Main UI Fixture"),
     },
   );
   assertSuccess(saveResponse, "設定投入失敗");
@@ -141,22 +127,7 @@ test("メインUI: 前面で位置と寸法を変更し、検索・ソート・�
     extensionId,
     {
       type: "configs/save",
-      payload: {
-        id: serviceId,
-        name: "E2E Main UI Fixture Updated",
-        urlPatterns: ["https://example.com/kansu-e2e/*"],
-        observeRootSelector: "#feed",
-        itemSelector: ".item",
-        uniqueKeyField: "link",
-        fieldRules: [
-          { name: "link", selector: ".link", type: "linkUrl" },
-          { name: "title", selector: ".title", type: "text" },
-          { name: "thumbnail", selector: ".thumb", type: "imageUrl" },
-          { name: "digits", selector: ".title", type: "regex", regex: "(\\d+)" },
-        ],
-        enabled: true,
-        updatedAt: new Date().toISOString(),
-      },
+      payload: createFeedConfig(serviceId, "E2E Main UI Fixture Updated"),
     },
   );
   assertSuccess(configUpdateResponse, "設定更新失敗");

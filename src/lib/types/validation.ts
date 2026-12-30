@@ -17,14 +17,10 @@ import type {
   ServiceNotificationSettings,
   SortOrder,
 } from "./domain";
-import {
-  DEFAULT_SERVICE_NOTIFICATION_SETTINGS,
-  resolveServiceNotificationSettings,
-} from "./domain";
-
 /** 検証失敗 1 件。`field` はドット区切りでネストを表す。 */
 export interface ValidationIssue {
   field: string;
+  code?: "UNSUPPORTED_SCHEMA_VERSION";
   message: string;
 }
 
@@ -34,7 +30,7 @@ export type ValidationResult<T> = { ok: true; data: T } | { ok: false; errors: V
 /* --- 内部ヘルパー（プレーンオブジェクト・配列・文字列の段階的検証） --- */
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null;
+  typeof value === "object" && value !== null && !Array.isArray(value);
 
 const asNonEmptyString = (
   value: unknown,
@@ -110,76 +106,59 @@ const isFieldType = (value: unknown): value is FieldType =>
 
 const isSortOrder = (value: unknown): value is SortOrder => value === "asc" || value === "desc";
 
+const asBoolean = (value: unknown, field: string, issues: ValidationIssue[]): boolean | null => {
+  if (typeof value === "boolean") return value;
+  issues.push({ field, message: "must be a boolean" });
+  return null;
+};
+
 const parseNotificationSettings = (
   input: unknown,
   field: string,
   issues: ValidationIssue[],
-): ServiceNotificationSettings => {
-  const fallback = resolveServiceNotificationSettings(undefined);
-  if (typeof input === "undefined") {
-    return fallback;
-  }
+): ServiceNotificationSettings | null => {
   if (!isRecord(input)) {
-    issues.push({ field, message: "must be an object when provided" });
-    return fallback;
+    issues.push({ field, message: "must be an object" });
+    return null;
   }
 
-  const next = resolveServiceNotificationSettings(undefined);
-
-  const parseBooleanOption = (
-    value: unknown,
-    current: boolean,
-    optionField: string,
-    optionDefault: boolean,
-  ): boolean => {
-    if (typeof value === "undefined") {
-      return current;
-    }
-    if (typeof value !== "boolean") {
-      issues.push({ field: optionField, message: "must be a boolean when provided" });
-      return optionDefault;
-    }
-    return value;
+  const badge = isRecord(input.badge) ? input.badge : {};
+  const toast = isRecord(input.toast) ? input.toast : {};
+  const showMonitoringIndicator = asBoolean(
+    badge.showMonitoringIndicator,
+    `${field}.badge.showMonitoringIndicator`,
+    issues,
+  );
+  const showTotalSavedCount = asBoolean(
+    badge.showTotalSavedCount,
+    `${field}.badge.showTotalSavedCount`,
+    issues,
+  );
+  const enabled = asBoolean(toast.enabled, `${field}.toast.enabled`, issues);
+  const showIncrementCount = asBoolean(
+    toast.showIncrementCount,
+    `${field}.toast.showIncrementCount`,
+    issues,
+  );
+  if (
+    showMonitoringIndicator === null ||
+    showTotalSavedCount === null ||
+    enabled === null ||
+    showIncrementCount === null
+  ) {
+    return null;
+  }
+  return {
+    badge: { showMonitoringIndicator, showTotalSavedCount },
+    toast: { enabled, showIncrementCount },
   };
-
-  const badgeInput = input.badge;
-  if (typeof badgeInput !== "undefined" && !isRecord(badgeInput)) {
-    issues.push({ field: `${field}.badge`, message: "must be an object when provided" });
-  } else if (isRecord(badgeInput)) {
-    next.badge.showMonitoringIndicator = parseBooleanOption(
-      badgeInput.showMonitoringIndicator,
-      next.badge.showMonitoringIndicator,
-      `${field}.badge.showMonitoringIndicator`,
-      DEFAULT_SERVICE_NOTIFICATION_SETTINGS.badge.showMonitoringIndicator,
-    );
-    next.badge.showTotalSavedCount = parseBooleanOption(
-      badgeInput.showTotalSavedCount,
-      next.badge.showTotalSavedCount,
-      `${field}.badge.showTotalSavedCount`,
-      DEFAULT_SERVICE_NOTIFICATION_SETTINGS.badge.showTotalSavedCount,
-    );
-  }
-
-  const toastInput = input.toast;
-  if (typeof toastInput !== "undefined" && !isRecord(toastInput)) {
-    issues.push({ field: `${field}.toast`, message: "must be an object when provided" });
-  } else if (isRecord(toastInput)) {
-    next.toast.enabled = parseBooleanOption(
-      toastInput.enabled,
-      next.toast.enabled,
-      `${field}.toast.enabled`,
-      DEFAULT_SERVICE_NOTIFICATION_SETTINGS.toast.enabled,
-    );
-    next.toast.showIncrementCount = parseBooleanOption(
-      toastInput.showIncrementCount,
-      next.toast.showIncrementCount,
-      `${field}.toast.showIncrementCount`,
-      DEFAULT_SERVICE_NOTIFICATION_SETTINGS.toast.showIncrementCount,
-    );
-  }
-
-  return next;
 };
+
+/** 監視状態と保存通知もサービス設定と同じ4項目を要求する。 */
+export const isServiceNotificationSettings = (
+  input: unknown,
+): input is ServiceNotificationSettings =>
+  parseNotificationSettings(input, "notificationSettings", []) !== null;
 
 /**
  * 単一の `FieldRule` を検証する。
@@ -291,9 +270,7 @@ export const validateServiceConfig = (input: unknown): ValidationResult<ServiceC
     issues,
   );
 
-  if (typeof input.enabled !== "boolean") {
-    issues.push({ field: "serviceConfig.enabled", message: "must be a boolean" });
-  }
+  const enabled = asBoolean(input.enabled, "serviceConfig.enabled", issues);
 
   const parsedFieldRules: FieldRule[] = [];
   if (!Array.isArray(input.fieldRules) || input.fieldRules.length === 0) {
@@ -327,7 +304,8 @@ export const validateServiceConfig = (input: unknown): ValidationResult<ServiceC
     !itemSelector ||
     !uniqueKeyField ||
     !updatedAt ||
-    typeof input.enabled !== "boolean" ||
+    enabled === null ||
+    !notificationSettings ||
     issues.length > 0
   ) {
     return { ok: false, errors: issues };
@@ -343,7 +321,7 @@ export const validateServiceConfig = (input: unknown): ValidationResult<ServiceC
       itemSelector,
       uniqueKeyField,
       fieldRules: parsedFieldRules,
-      enabled: input.enabled,
+      enabled,
       notificationSettings,
       updatedAt,
     },
@@ -520,7 +498,7 @@ export const validateConfigDeletePayload = (
  * メッセージ層の `VALIDATION_ERROR` と一貫した場所特定ができるようにする。
  *
  * `schemaVersion` は `@/lib/import-export/schemaVersion` の `SUPPORTED_SCHEMA_VERSION` と一致する場合のみ通す。
- * 不一致時は `MessageRouter` が `UNSUPPORTED_SCHEMA_VERSION` に昇格しうる（フィールド名・メッセージ文言に依存）。
+ * 未対応の数値には専用コードを付けて、表示文言を変更しても判別できるようにする。
  */
 export const validateImportPayload = (input: unknown): ValidationResult<ImportPayload> => {
   const issues: ValidationIssue[] = [];
@@ -533,6 +511,7 @@ export const validateImportPayload = (input: unknown): ValidationResult<ImportPa
   } else if (input.schemaVersion !== SUPPORTED_SCHEMA_VERSION) {
     issues.push({
       field: "importPayload.schemaVersion",
+      code: "UNSUPPORTED_SCHEMA_VERSION",
       message: `must be supported schemaVersion (${SUPPORTED_SCHEMA_VERSION})`,
     });
   }
@@ -555,6 +534,18 @@ export const validateImportPayload = (input: unknown): ValidationResult<ImportPa
         message: error.message,
       })),
     );
+  }
+
+  if (serviceResult.ok && recordsResult.ok) {
+    const serviceId = serviceResult.data.id;
+    recordsResult.data.records.forEach((record, index) => {
+      if (record.serviceId !== serviceId) {
+        issues.push({
+          field: `importPayload.records[${index}].serviceId`,
+          message: "must match service.id",
+        });
+      }
+    });
   }
 
   if (!isRecord(input.meta)) {

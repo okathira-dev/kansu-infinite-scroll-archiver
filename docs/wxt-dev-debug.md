@@ -327,14 +327,14 @@ console.log({
 
 | 項目 | 内容 |
 | --- | --- |
-| DB 名（既定） | `kansu-archive` |
-| オブジェクトストア | `serviceConfigs`, `records`, `appSettings` |
+| DB 名（既定） | `kansu-archive-v1` |
+| オブジェクトストア | `serviceConfigs`, `records` |
 | レコード主キー | `records` は複合キー `[serviceId+uniqueKey]`（Dexie スキーマ参照） |
 
 ### DevTools での見え方
 
 1. **Popup（または Options / 拡張ページ）の DevTools** を開き、**Application**（または **ストレージ**）パネルを開く。
-2. **IndexedDB** → `chrome-extension://<拡張ID>/` 配下に **`kansu-archive`** が表示されることを確認する。
+2. **IndexedDB** → `chrome-extension://<拡張ID>/` 配下に **`kansu-archive-v1`** が表示されることを確認する。
 3. `serviceConfigs` / `records` に、メッセージ経由で保存した行が増えるか確認する。
 4. Service Worker 側 DevTools は、保存処理のエラー有無とメッセージ受信ログ確認に使う。
 

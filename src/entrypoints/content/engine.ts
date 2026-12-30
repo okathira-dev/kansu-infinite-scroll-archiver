@@ -5,11 +5,7 @@ import {
   SAVE_SUMMARY_EVENT_NAME,
   type SaveSummaryEventDetail,
 } from "@/lib/messages/systemEvents";
-import {
-  type ExtractedRecord,
-  resolveServiceNotificationSettings,
-  type ServiceConfig,
-} from "@/lib/types";
+import type { ExtractedRecord, ServiceConfig } from "@/lib/types";
 import { MutationBatchProcessor } from "./mutationBatchProcessor";
 import { extractRecordsFromDom } from "./recordExtractor";
 import { matchesAnyUrlPattern } from "./urlPatternMatcher";
@@ -150,7 +146,7 @@ export const startContentEngine = async (): Promise<void> => {
     return;
   }
 
-  const notificationSettings = resolveServiceNotificationSettings(config.notificationSettings);
+  const notificationSettings = config.notificationSettings;
   const persistedRecordCount = await fetchRecordCountByServiceId(config.id);
   const notifyMonitoringState = async (active: boolean, persistedCount = 0): Promise<void> => {
     try {

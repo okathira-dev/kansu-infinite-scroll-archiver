@@ -41,40 +41,10 @@ export interface ServiceNotificationSettings {
   toast: ServiceToastNotificationSettings;
 }
 
-/** 既存設定に通知項目がない場合に補完する既定値。 */
-export const DEFAULT_SERVICE_NOTIFICATION_SETTINGS: ServiceNotificationSettings = {
-  badge: {
-    showMonitoringIndicator: true,
-    showTotalSavedCount: true,
-  },
-  toast: {
-    enabled: true,
-    showIncrementCount: true,
-  },
-};
-
-/**
- * 通知設定を正規化する。
- *
- * 旧データ（通知設定が未定義）を読む場合でも、呼び出し側は常に完全な設定を扱える。
- */
-export const resolveServiceNotificationSettings = (
-  input: Partial<ServiceNotificationSettings> | undefined,
-): ServiceNotificationSettings => ({
-  badge: {
-    showMonitoringIndicator:
-      input?.badge?.showMonitoringIndicator ??
-      DEFAULT_SERVICE_NOTIFICATION_SETTINGS.badge.showMonitoringIndicator,
-    showTotalSavedCount:
-      input?.badge?.showTotalSavedCount ??
-      DEFAULT_SERVICE_NOTIFICATION_SETTINGS.badge.showTotalSavedCount,
-  },
-  toast: {
-    enabled: input?.toast?.enabled ?? DEFAULT_SERVICE_NOTIFICATION_SETTINGS.toast.enabled,
-    showIncrementCount:
-      input?.toast?.showIncrementCount ??
-      DEFAULT_SERVICE_NOTIFICATION_SETTINGS.toast.showIncrementCount,
-  },
+/** 新規作成に使う設定。編集間でオブジェクトを共有しない。 */
+export const createNotificationSettings = (): ServiceNotificationSettings => ({
+  badge: { showMonitoringIndicator: true, showTotalSavedCount: true },
+  toast: { enabled: true, showIncrementCount: true },
 });
 
 /**
@@ -97,7 +67,7 @@ export interface ServiceConfig {
   /** 有効なときのみ抽出パイプラインを動かす（FR-01）。 */
   enabled: boolean;
   /** 監視中インジケータ・保存通知のサービス別設定。 */
-  notificationSettings?: ServiceNotificationSettings;
+  notificationSettings: ServiceNotificationSettings;
   /** ISO 8601 など、更新時刻の文字列。 */
   updatedAt: string;
 }
@@ -162,13 +132,13 @@ export interface ExportPayload {
 }
 
 /** インポート時は `ExportPayload` と同一構造を要求する。 */
-export interface ImportPayload extends ExportPayload {}
+export type ImportPayload = ExportPayload;
 
 /**
  * `data/import` 成功時の件数サマリ（`FR-42` の upsert 集計を UI へ伝える）。
  *
  * - `imported`: ペイロード内のレコード件数
- * - `created` / `updated`: 既存キー有無に基づく概算（`RecordRepository.summarizeUpsert`）
+ * - `created` / `updated`: 保存前とバッチ内の複合キーの重複を考慮した件数
  */
 export interface ImportResult {
   serviceId: string;

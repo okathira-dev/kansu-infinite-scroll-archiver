@@ -43,13 +43,7 @@ export class MessageRouter {
   async handleRaw(input: unknown): Promise<ResponseMessage> {
     const parsedMessage = parseRequestMessage(input);
     if (!parsedMessage.ok) {
-      // `data/import` の schema 不一致は汎用 VALIDATION_ERROR でもよいが、UI が分岐しやすい専用コードを返す
-      const hasUnsupportedSchemaVersion = parsedMessage.errors.some(
-        (error) =>
-          error.field === "message.payload.importPayload.schemaVersion" &&
-          error.message.includes("supported schemaVersion"),
-      );
-      if (hasUnsupportedSchemaVersion) {
+      if (parsedMessage.errors.some((error) => error.code === "UNSUPPORTED_SCHEMA_VERSION")) {
         return createErrorResponse(
           "UNSUPPORTED_SCHEMA_VERSION",
           `unsupported schemaVersion. expected ${SUPPORTED_SCHEMA_VERSION}`,

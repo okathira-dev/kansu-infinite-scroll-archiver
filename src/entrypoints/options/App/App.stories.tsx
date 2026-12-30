@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useServiceConfigStore } from "@/lib/stores";
 import type { ServiceConfig } from "@/lib/types";
+import { createNotificationSettings } from "@/lib/types";
 import { resetMockBrowserState, setMockConfigs } from "../../../../.storybook/mockBrowser";
 import App from "./index";
 
@@ -17,6 +18,7 @@ const populatedConfigs: ServiceConfig[] = [
       { name: "url", selector: "a", type: "linkUrl" },
     ],
     enabled: true,
+    notificationSettings: createNotificationSettings(),
     updatedAt: "2026-04-05T00:00:00.000Z",
   },
 ];

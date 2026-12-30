@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SUPPORTED_SCHEMA_VERSION } from "@/lib/import-export/schemaVersion";
+import { createNotificationSettings } from "@/lib/types";
 import {
   validateBulkUpsertPayload,
   validateConfigDeletePayload,
@@ -29,6 +30,7 @@ const validServiceConfig = {
     },
   ],
   enabled: true,
+  notificationSettings: createNotificationSettings(),
   updatedAt: new Date().toISOString(),
 };
 
@@ -38,42 +40,21 @@ describe("サービス設定バリデーション", () => {
     expect(result.ok).toBe(true);
   });
 
-  it("通知設定が未指定でも既定値を補完して受け入れる", () => {
-    const result = validateServiceConfig(validServiceConfig);
-    expect(result.ok).toBe(true);
-    if (result.ok) {
-      expect(result.data.notificationSettings).toEqual({
-        badge: {
-          showMonitoringIndicator: true,
-          showTotalSavedCount: true,
-        },
-        toast: {
-          enabled: true,
-          showIncrementCount: true,
-        },
-      });
-    }
-  });
-
-  it("通知設定の型が不正な場合は拒否する", () => {
-    const result = validateServiceConfig({
-      ...validServiceConfig,
-      notificationSettings: {
-        badge: {
-          showMonitoringIndicator: "yes",
-        },
-      },
+  it.each([
+    [undefined, "notificationSettings"],
+    [{ badge: {}, toast: {} }, "notificationSettings.toast.enabled"],
+    [
+      { badge: { showMonitoringIndicator: "yes" } },
+      "notificationSettings.badge.showMonitoringIndicator",
+    ],
+  ])("通知設定が欠落または不正なら該当箇所を返す（%j）", (notificationSettings, field) => {
+    const result = validateServiceConfig({ ...validServiceConfig, notificationSettings });
+    expect(result).toMatchObject({
+      ok: false,
+      errors: expect.arrayContaining([
+        expect.objectContaining({ field: `serviceConfig.${field}` }),
+      ]),
     });
-
-    expect(result.ok).toBe(false);
-    if (!result.ok) {
-      expect(
-        result.errors.some(
-          (error) =>
-            error.field === "serviceConfig.notificationSettings.badge.showMonitoringIndicator",
-        ),
-      ).toBe(true);
-    }
   });
 
   it("uniqueKeyField が fieldRules に存在しない場合は拒否する", () => {
@@ -211,62 +192,26 @@ describe("一括 upsert ペイロードバリデーション", () => {
 });
 
 describe("インポートペイロードバリデーション", () => {
-  it("有効なインポートペイロードを受け入れる", () => {
-    const now = new Date().toISOString();
-    const result = validateImportPayload({
-      schemaVersion: 1,
-      service: validServiceConfig,
-      records: [
-        {
-          serviceId: "service-1",
-          uniqueKey: "k1",
-          extractedAt: now,
-          fieldValues: {
-            id: { raw: "k1", normalized: "k1" },
-            title: { raw: "hello", normalized: "hello" },
-          },
-        },
-      ],
-      meta: {
-        exportedAt: now,
-      },
-    });
+  const payload = {
+    schemaVersion: SUPPORTED_SCHEMA_VERSION,
+    service: validServiceConfig,
+    records: [],
+    meta: { exportedAt: "2026-12-01T00:00:00.000Z" },
+  };
 
-    expect(result.ok).toBe(true);
+  it("レコードのない設定も取り込める", () => {
+    expect(validateImportPayload(payload)).toEqual({ ok: true, data: payload });
   });
 
-  it("非対応 schemaVersion を拒否する", () => {
-    const now = new Date().toISOString();
-    const result = validateImportPayload({
-      schemaVersion: SUPPORTED_SCHEMA_VERSION + 1,
-      service: validServiceConfig,
-      records: [
-        {
-          serviceId: "service-1",
-          uniqueKey: "k1",
-          extractedAt: now,
-          fieldValues: {
-            id: { raw: "k1", normalized: "k1" },
-            title: { raw: "hello", normalized: "hello" },
-          },
-        },
-      ],
-      meta: {
-        exportedAt: now,
-      },
-    });
-
-    expect(result.ok).toBe(false);
-    if (!result.ok) {
-      expect(
-        result.errors.some(
-          (error) =>
-            error.field === "importPayload.schemaVersion" &&
-            error.message.includes("supported schemaVersion"),
-        ),
-      ).toBe(true);
-    }
-  });
+  it.each([SUPPORTED_SCHEMA_VERSION - 1, SUPPORTED_SCHEMA_VERSION + 1])(
+    "非対応の形式 %i は専用コードで拒否する",
+    (schemaVersion) => {
+      expect(validateImportPayload({ ...payload, schemaVersion })).toMatchObject({
+        ok: false,
+        errors: [{ field: "importPayload.schemaVersion", code: "UNSUPPORTED_SCHEMA_VERSION" }],
+      });
+    },
+  );
 });
 
 describe("設定削除ペイロードバリデーション", () => {

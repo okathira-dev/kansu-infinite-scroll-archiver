@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ComponentProps } from "react";
 import { useArgs } from "storybook/preview-api";
 import type { ServiceConfig } from "@/lib/types";
+import { createNotificationSettings } from "@/lib/types";
 import { DataTransferSectionView } from "./DataTransferSectionView";
 
 type DataTransferSectionViewStoryArgs = ComponentProps<typeof DataTransferSectionView>;
@@ -16,6 +17,7 @@ const demoConfigs: ServiceConfig[] = [
     uniqueKeyField: "title",
     fieldRules: [{ name: "title", selector: ".title", type: "text" }],
     enabled: true,
+    notificationSettings: createNotificationSettings(),
     updatedAt: "2026-04-12T00:00:00.000Z",
   },
 ];

@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { createNotificationSettings } from "../src/lib/types/domain";
 import { E2E_STEP_TIMEOUT_MS } from "./constants";
 import { expect, sendRuntimeMessage, test } from "./fixtures";
 import { openOptionsPage } from "./pages/options";
@@ -26,6 +27,7 @@ test("保存データをポップアップ・独立したウィンドウ・設�
         id,
         name,
         enabled,
+        notificationSettings: createNotificationSettings(),
         updatedAt: now,
         urlPatterns: [`https://example.org/${id}/*`],
         observeRootSelector: "body",
@@ -98,6 +100,7 @@ test("保存データをポップアップ・独立したウィンドウ・設�
       id: "b",
       name: "図書館",
       enabled: false,
+      notificationSettings: createNotificationSettings(),
       updatedAt: now,
       urlPatterns: ["https://example.org/b/*"],
       observeRootSelector: "body",

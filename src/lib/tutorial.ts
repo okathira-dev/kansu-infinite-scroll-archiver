@@ -1,4 +1,5 @@
 import type { ServiceConfig } from "@/lib/types";
+import { createNotificationSettings } from "@/lib/types";
 
 export const tutorialUrl = "https://okathira.github.io/kansu-infinite-scroll-archiver/tutorial/";
 export const tutorialId = "kansu-tutorial-books";
@@ -17,5 +18,6 @@ export const createTutorialConfig = (): ServiceConfig => ({
     { name: "表紙", selector: "img.cover", type: "imageUrl" },
   ],
   enabled: true,
+  notificationSettings: createNotificationSettings(),
   updatedAt: new Date().toISOString(),
 });

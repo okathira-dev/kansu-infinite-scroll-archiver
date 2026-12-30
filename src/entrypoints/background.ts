@@ -193,11 +193,12 @@ export default defineBackground(() => {
           const serviceId = getBulkUpsertServiceId(message);
           if (processed && serviceId) {
             const config = await serviceConfigRepository.findById(serviceId);
+            if (!config) return;
             const total = await recordRepository.countByServiceId(serviceId);
             badgeStateManager.setStoredRecordTotal(senderTabId, {
               serviceId,
               total,
-              notificationSettings: config?.notificationSettings,
+              notificationSettings: config.notificationSettings,
             });
             await syncTabBadge(senderTabId);
           }

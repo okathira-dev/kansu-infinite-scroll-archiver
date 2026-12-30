@@ -17,25 +17,12 @@ export interface BulkUpsertResult {
 
 const collator = new Intl.Collator("ja", { numeric: true, sensitivity: "base" });
 
-const recordKey = (record: Pick<ExtractedRecord, "serviceId" | "uniqueKey">) =>
-  `${record.serviceId}::${record.uniqueKey}`;
-
 /** レコード保存・検索に関する永続化アクセスをまとめる。 */
 export class RecordRepository {
   constructor(private readonly db: KansuDb) {}
 
   async bulkUpsert(records: ExtractedRecord[]): Promise<BulkUpsertResult> {
-    const summary = await this.db.transaction("rw", this.db.records, async () => {
-      const { created, updated } = await this.summarizeUpsert(records);
-      await this.db.records.bulkPut(records);
-      return { created, updated };
-    });
-
-    return {
-      processed: records.length,
-      created: summary.created,
-      updated: summary.updated,
-    };
+    return this.db.transaction("rw", this.db.records, () => this.writeRecords(records));
   }
 
   async search(query: SearchQuery): Promise<SearchResult> {
@@ -102,9 +89,7 @@ export class RecordRepository {
       this.db.records,
       async () => {
         await this.db.serviceConfigs.put(payload.service);
-        const { created, updated } = await this.summarizeUpsert(payload.records);
-        await this.db.records.bulkPut(payload.records);
-        return { created, updated };
+        return this.writeRecords(payload.records);
       },
     );
 
@@ -116,32 +101,20 @@ export class RecordRepository {
     };
   }
 
-  private async summarizeUpsert(
-    records: ExtractedRecord[],
-  ): Promise<{ created: number; updated: number }> {
-    const keys = records.map((record) => [record.serviceId, record.uniqueKey] as [string, string]);
+  /** 呼び出し元のトランザクションで、保存前の件数判定と書き込みをまとめる。 */
+  private async writeRecords(records: ExtractedRecord[]): Promise<BulkUpsertResult> {
+    const keys = records.map(({ serviceId, uniqueKey }): [string, string] => [
+      serviceId,
+      uniqueKey,
+    ]);
     const existing = await this.db.records.bulkGet(keys);
-    const existingKeys = new Set<string>();
-    for (const value of existing) {
-      if (value) {
-        const { serviceId, uniqueKey } = value;
-        existingKeys.add(`${serviceId}::${uniqueKey}`);
-      }
-    }
-
-    let created = 0;
-    let updated = 0;
-    const seenKeys = new Set<string>();
-    for (const record of records) {
-      const key = recordKey(record);
-      if (existingKeys.has(key) || seenKeys.has(key)) {
-        updated += 1;
-      } else {
-        created += 1;
-      }
-      seenKeys.add(key);
-    }
-
-    return { created, updated };
+    const createdKeys = new Set<string>();
+    // bulkGet は入力と同じ順序。未登録キーがバッチ内に複数回現れたら最初の1件だけ新規。
+    keys.forEach((key, index) => {
+      if (!existing[index]) createdKeys.add(JSON.stringify(key));
+    });
+    await this.db.records.bulkPut(records);
+    const created = createdKeys.size;
+    return { processed: records.length, created, updated: records.length - created };
   }
 }

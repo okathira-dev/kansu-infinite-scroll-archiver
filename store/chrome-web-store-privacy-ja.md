@@ -1,4 +1,4 @@
-# Chrome ウェブストアのプライバシー欄（Kansu 0.1.2・0.2.0）
+# Chrome ウェブストアのプライバシー欄（Kansu）
 
 [プライバシー欄](https://developer.chrome.com/docs/webstore/cws-dashboard-privacy?hl=ja) の転記用資料です。チェックは配布版での選択例です。権限やデータの扱いが変わったときは、提出前にこの資料と[プライバシーポリシー](privacy-policy.md) を見直してください。
 

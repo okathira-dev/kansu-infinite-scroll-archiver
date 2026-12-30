@@ -1,4 +1,4 @@
-import { resolveServiceNotificationSettings, type ServiceNotificationSettings } from "@/lib/types";
+import type { ServiceNotificationSettings } from "@/lib/types";
 
 interface TabBadgeState {
   serviceId: string;
@@ -18,7 +18,7 @@ interface SetMonitoringInput {
 interface StoredTotalInput {
   serviceId: string;
   total: number;
-  notificationSettings?: ServiceNotificationSettings;
+  notificationSettings: ServiceNotificationSettings;
 }
 
 const formatSavedCount = (count: number): string => {
@@ -53,7 +53,7 @@ export class TabBadgeStateManager {
       serviceId: input.serviceId,
       monitoringActive: true,
       totalSaved: persisted,
-      notificationSettings: resolveServiceNotificationSettings(input.notificationSettings),
+      notificationSettings: input.notificationSettings,
     });
   }
 
@@ -63,17 +63,13 @@ export class TabBadgeStateManager {
       return;
     }
 
-    const state = this.stateByTabId.get(tabId);
-    const nextSettings = resolveServiceNotificationSettings(
-      input.notificationSettings ?? state?.notificationSettings,
-    );
     const totalSaved = Math.max(0, Math.floor(input.total));
 
     this.stateByTabId.set(tabId, {
       serviceId: input.serviceId,
       monitoringActive: true,
       totalSaved,
-      notificationSettings: nextSettings,
+      notificationSettings: input.notificationSettings,
     });
   }
 

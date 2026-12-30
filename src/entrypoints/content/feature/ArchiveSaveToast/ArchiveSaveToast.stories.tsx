@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Button } from "@/components/ui/button";
 import { SAVE_SUMMARY_EVENT_NAME, type SaveSummaryEventDetail } from "@/lib/messages/systemEvents";
-import { resolveServiceNotificationSettings } from "@/lib/types";
+import { createNotificationSettings } from "@/lib/types";
 import { ArchiveSaveToast } from "./index";
 
 const meta = {
@@ -104,7 +104,7 @@ function createMockDetail(
     toast: Partial<SaveSummaryEventDetail["notificationSettings"]["toast"]>;
   }> = {},
 ): SaveSummaryEventDetail {
-  const base = resolveServiceNotificationSettings(undefined);
+  const base = createNotificationSettings();
   const processed = overrides.processed ?? 1;
   const created = overrides.created ?? 1;
   const updated = overrides.updated ?? 0;

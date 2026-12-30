@@ -1,4 +1,4 @@
-import type { ServiceNotificationSettings } from "@/lib/types";
+import { isServiceNotificationSettings, type ServiceNotificationSettings } from "@/lib/types";
 
 /** Content Script へ設定更新を通知するイベント種別。 */
 export const CONFIGS_UPDATED_MESSAGE_TYPE = "kansu/configsUpdated" as const;
@@ -44,7 +44,9 @@ export const isMonitoringStateMessage = (value: unknown): value is MonitoringSta
     !("active" in payload) ||
     typeof payload.active !== "boolean" ||
     !("serviceId" in payload) ||
-    typeof payload.serviceId !== "string"
+    typeof payload.serviceId !== "string" ||
+    !("notificationSettings" in payload) ||
+    !isServiceNotificationSettings(payload.notificationSettings)
   ) {
     return false;
   }
@@ -74,3 +76,21 @@ export interface SaveSummaryEventDetail {
   totalSaved: number;
   notificationSettings: ServiceNotificationSettings;
 }
+
+const isCount = (value: unknown) =>
+  typeof value === "number" && Number.isFinite(value) && value >= 0;
+
+/** ページ上で発生するイベントを、表示前に検証する。 */
+export const isSaveSummaryEventDetail = (value: unknown): value is SaveSummaryEventDetail => {
+  if (typeof value !== "object" || value === null) return false;
+  const detail = value as Record<string, unknown>;
+  return (
+    typeof detail.serviceId === "string" &&
+    typeof detail.serviceName === "string" &&
+    isCount(detail.processed) &&
+    isCount(detail.created) &&
+    isCount(detail.updated) &&
+    isCount(detail.totalSaved) &&
+    isServiceNotificationSettings(detail.notificationSettings)
+  );
+};

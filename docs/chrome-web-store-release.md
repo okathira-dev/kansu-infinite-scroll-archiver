@@ -25,7 +25,7 @@
 
 リポジトリ直下の [`store/`](../store/) に、ダッシュボードの **Store Listing** 向け素材と、**Privacy タブ用のプライバシーポリシー**（[`privacy-policy.md`](../store/privacy-policy.md)）を集約しています（スクリーンショット PNG、ストア用アイコン、長文説明の転記元テキストなど）。ZIP 成果物（`.output/`）とは別物であり、**人間がストア画面にアップロード・転記する**前提です。
 
-画像を差し替えるときは次のファイルを使います。審査提出時の `store/0.2.0/` は比較用に残しています。
+画像を差し替えるときは次のファイルを使います。
 
 拡張機能とショップのアイコン、公式サイトのファビコンとヘッダーには共通の [mark.svg](../site/mark.svg) を使います。原画を変更したら、Playwright の Chromium を用意し、`node scripts/export-shopicon.mjs` で [拡張機能用の PNG](../public/icon/) とショップアイコンを書き出します。128 px 版はショップと拡張機能で同一です。
 
@@ -36,17 +36,13 @@
 | マーキー プロモーション タイル | [marquee.png](../store/illustrated/marquee.png) | 1400×560、24 ビット PNG |
 | スクリーンショット | [ページ内検索](../store/illustrated/screen01.png)、[別ウィンドウ](../store/illustrated/screen02.png)、[抽出設定](../store/illustrated/screen03.png) | 各 1280×800、24 ビット PNG |
 
-スクリーンショットは 0.2.0 の [体験用の本棚](https://okathira.github.io/kansu-infinite-scroll-archiver/tutorial/) に「表紙」（`img.cover`、画像 URL）を追加し、架空の本だけで撮影しました。ページ内では読み込み済みの表紙を表示し、別ウィンドウでは URL を表示します。再撮影するときも開発用ページ、アドレスバー、拡張 ID、個人情報の写り込みを確認してください。
+スクリーンショットは [体験用の本棚](https://okathira.github.io/kansu-infinite-scroll-archiver/tutorial/) の架空の本だけを使います。ページ内検索では表紙のプレビュー、別ウィンドウでは画像 URL が表示されます。再撮影時は、開発用ページ、アドレスバー、拡張 ID、個人情報が写り込んでいないことを確認します。
 
-## 0.2.0 の掲載記録
+## 1.0.0 の提出準備
 
-0.2.0 は限定公開済みです。[詳細説明](../store/0.2.0/description-ja.txt) と [画面写真 3 枚](../store/0.2.0/) は掲載時の記録です。公式 URL、ホームページ、サポートとプライバシーのリンク先は [#429](https://github.com/okathira/kansu-infinite-scroll-archiver/issues/429) で確認しました。
-
-## 0.2.1 の表示名変更
-
-公開中の 0.2.0 と同じストアアイテムに、0.2.1 の ZIP をアップロードします。ZIP 直下の `manifest.json` で、`name` が `Kansu - Infinite Scroll Archiver`、`version` が `0.2.1` であることを確認します。権限・対象 URL と旧版で保存した設定・データも確認します。
-
-掲載画像も更新する場合は、承認した画像を登録し、体験ページと提出するパッケージで掲載画面を再現できることを確認します。配布範囲と公開タイミングを確認してからまとめて審査に提出します。
+1. ZIP 直下の `manifest.json` で、表示名が `Kansu - Infinite Scroll Archiver`、バージョンが `1.0.0` であることを確認します。権限と対象 URL も確認します。
+2. 初回起動、体験用の本棚の表紙、検索、JSON の書き出しと復元を確認します。
+3. ストアに ZIP と掲載画像6点を登録します。配布範囲と公開タイミングを確認してから審査に提出します。
 
 動作確認にはポップアップの「チュートリアルを試す」を使います。開いた本棚を下にスクロールしてから「別ウィンドウで検索」で「海」を検索し、結果を確認します。ログインは不要です。
 
@@ -75,7 +71,7 @@ pnpm zip
 
 `pnpm zip` は本番向けにビルドしたうえで ZIP を生成します。
 
-- **生成ファイル（例）**: `.output/kansu-infinite-scroll-archiver-0.0.0-chrome.zip`
+- **生成ファイル（例）**: `.output/kansu-infinite-scroll-archiver-1.0.0-chrome.zip`
 - **命名規則**: `kansu-infinite-scroll-archiver-<package.json の version>-chrome.zip`（`package.json` の `name`・`version` に連動）
 
 アップロードする ZIP 内では **manifest がルート**にある必要があります（[Zip your extension files](https://developer.chrome.com/docs/webstore/prepare)）。WXT が生成する ZIP はこの形式に従います。
@@ -89,7 +85,7 @@ pnpm zip
 確認項目の例:
 
 - `name` … ストアとブラウザでの表示名は [wxt.config.ts](../wxt.config.ts) の `manifest.name` で指定します。`package.json` の `name` はパッケージと ZIP の命名に使います。
-- `version` … 初回も更新も、**常に前回より大きい**必要があります。初回は低め（例: `0.0.0.1`）から始めると更新の余地が残りやすいです（[Version](https://developer.chrome.com/docs/extensions/mv3/manifest/version)）。
+- `version` … 更新時は前回より大きい値を指定します（[Version](https://developer.chrome.com/docs/extensions/mv3/manifest/version)）。
 - `description` … **132 文字以内**（[Description](https://developer.chrome.com/docs/extensions/mv3/manifest/description)）。
 - `icons` … 少なくとも 128px など必須サイズを満たすこと。
 

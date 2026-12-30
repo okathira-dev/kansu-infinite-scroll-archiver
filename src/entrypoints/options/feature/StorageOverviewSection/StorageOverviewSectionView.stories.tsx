@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ExtensionStorageEstimate } from "@/lib/storage/extensionStorageEstimate";
 import type { ServiceConfig } from "@/lib/types";
+import { createNotificationSettings } from "@/lib/types";
 import { StorageOverviewSectionView } from "./StorageOverviewSectionView";
 
 const demoConfigs: ServiceConfig[] = [
@@ -13,6 +14,7 @@ const demoConfigs: ServiceConfig[] = [
     uniqueKeyField: "title",
     fieldRules: [{ name: "title", selector: ".title", type: "text" }],
     enabled: true,
+    notificationSettings: createNotificationSettings(),
     updatedAt: "2026-04-12T00:00:00.000Z",
   },
 ];
