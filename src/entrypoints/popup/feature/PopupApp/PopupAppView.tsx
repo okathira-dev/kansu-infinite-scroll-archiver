@@ -1,11 +1,13 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { isTutorial, type Tutorial, tutorials } from "@/lib/tutorial";
 
 export interface PopupAppViewProps {
   status: string;
   isSubmitting: boolean;
   onToggleMainUi: () => void;
-  onTutorial: () => void;
+  onTutorial: (kind: Tutorial) => void;
   onOpenOptions: () => void;
   onBrowse: () => void;
   onOpenWindow: () => void;
@@ -21,6 +23,7 @@ export function PopupAppView({
   onBrowse,
   onOpenWindow,
 }: PopupAppViewProps) {
+  const [kind, setKind] = useState<Tutorial>("books");
   return (
     <main className="w-72 p-3 bg-background">
       <Card>
@@ -53,17 +56,35 @@ export function PopupAppView({
           >
             設定を開く
           </Button>
+          <label className="block text-xs font-medium">
+            体験するページ
+            <select
+              className="mt-1 w-full rounded-md border bg-background p-2 text-sm"
+              value={kind}
+              disabled={isSubmitting}
+              onChange={(event) => {
+                const value = event.target.value;
+                if (isTutorial(value)) setKind(value);
+              }}
+            >
+              {Object.entries(tutorials).map(([id, example]) => (
+                <option key={id} value={id}>
+                  {example.label}
+                </option>
+              ))}
+            </select>
+          </label>
           <Button
             type="button"
             variant="outline"
             className="w-full"
             disabled={isSubmitting}
-            onClick={onTutorial}
+            onClick={() => onTutorial(kind)}
           >
             チュートリアルを試す
           </Button>
           <p className="text-xs text-muted-foreground">
-            初回は体験用の設定を追加し、公式サイトの本棚を開きます。
+            選んだページを開きます。初回は専用の設定を追加します。
           </p>
           <p id="popup-status" className="text-xs text-muted-foreground" aria-live="polite">
             {status}

@@ -8,6 +8,8 @@ const pages = new Map([
   ["", "Kansu（巻子）｜スクロールしたページを保存・検索"],
   ["guide/", "使い方"],
   ["tutorial/", "体験用の本棚"],
+  ["chat/", "ライブチャット"],
+  ["timeline/", "タイムライン"],
   ["support/", "サポート"],
   ["privacy/", "プライバシーポリシー"],
 ]);
@@ -19,7 +21,7 @@ const covers = Array.from(
   { length: 24 },
   (_, i) => `covers/${String(i + 1).padStart(2, "0")}.webp`,
 );
-const assets = ["style.css", "mark.svg", "tutorial.js", ...covers];
+const assets = ["style.css", "mark.svg", "tutorial.js", "stream.js", ...covers];
 await mkdir(`${output}/covers`, { recursive: true });
 for (const file of assets) await copyFile(`site/${file}`, `${output}/${file}`);
 

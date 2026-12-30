@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ComponentProps } from "react";
 import { useArgs } from "storybook/preview-api";
 import { expect } from "storybook/test";
+import { tutorials } from "@/lib/tutorial";
 import { PopupAppView } from "./PopupAppView";
 
 type PopupAppViewStoryArgs = ComponentProps<typeof PopupAppView>;
@@ -44,7 +45,9 @@ export const Default: Story = {
           }
           updateArgs({ status: "メインUIの表示切替を送信しました" });
         }}
-        onTutorial={() => updateArgs({ status: "体験用の本棚を開きました" })}
+        onTutorial={(kind) =>
+          updateArgs({ status: `体験用の${tutorials[kind].label}を開きました` })
+        }
         onOpenOptions={() => {
           updateArgs({ status: "Optionsページを開きました" });
         }}

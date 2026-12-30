@@ -507,3 +507,151 @@ main:has(#books) {
 #more[hidden] {
   display: none;
 }
+
+main.wrap:has(.stream-demo) {
+  max-width: 1080px;
+  padding-block: 3rem;
+}
+.stream-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  gap: 7%;
+  align-items: start;
+}
+.lesson h1 {
+  font-size: clamp(1.75rem, 3.5vw, 2.6rem);
+  letter-spacing: -0.03em;
+}
+.lesson details {
+  border-block: 1px solid var(--line);
+  padding-block: 1rem;
+  font-size: 0.94rem;
+}
+.stream-demo .lesson details summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.stream-demo .lesson details p {
+  margin: 0.8rem 0 0;
+}
+.choices {
+  display: flex;
+  gap: 1.3em;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+  margin: 1.2rem 0;
+}
+.stream-card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 8px 20px #123b3410;
+}
+.stream-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--green);
+  color: white;
+  padding: 1rem 5%;
+  gap: 1em;
+}
+.stream-heading h2 {
+  font-size: 1.15rem;
+  margin: 0;
+  color: inherit;
+}
+.stream-heading .button,
+#next {
+  font: inherit;
+  font-weight: 700;
+  color: var(--green);
+  background: var(--sand);
+  padding: 0.4rem 1rem;
+  cursor: pointer;
+  white-space: nowrap;
+  border: none;
+  border-radius: 10px;
+}
+.stream-heading .button:hover,
+#next:hover {
+  background: #ffe0ae;
+  color: var(--ink);
+}
+.stream-heading .button:disabled {
+  cursor: default;
+}
+.entry {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: 0.2em 0.7em;
+  align-items: center;
+  border-bottom: 1px solid #e6ebe7;
+  padding: 1rem 5%;
+  line-height: 1.65;
+}
+.avatar {
+  grid-row: 1 / 3;
+  align-self: start;
+  display: grid;
+  place-items: center;
+  width: 2.45em;
+  height: 2.45em;
+  border-radius: 50%;
+  background: #d8e9df;
+  color: #184d44;
+  font-weight: 700;
+}
+.entry:nth-child(3n + 2) .avatar {
+  background: #ffe7cf;
+  color: #84431b;
+}
+.entry:nth-child(3n) .avatar {
+  background: #e1e7f8;
+  color: #374d80;
+}
+.message {
+  grid-column: 2 / -1;
+}
+.author {
+  font-weight: 700;
+}
+.serial,
+.clock,
+#progress {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.serial::before {
+  content: "#";
+}
+#progress {
+  text-align: center;
+  margin: 0.75rem 0;
+}
+.stream-card #next {
+  width: 90%;
+  margin: 0 5% 1.25rem;
+}
+@media (min-width: 841px) and (min-height: 720px) {
+  .lesson {
+    position: sticky;
+    top: 2rem;
+  }
+}
+@media (max-width: 840px) {
+  .stream-demo {
+    display: block;
+  }
+  .entry {
+    font-size: 0.94rem;
+  }
+  .stream-card {
+    margin-top: 2rem;
+  }
+  .stream-heading .button {
+    font-size: 0.9rem;
+  }
+}

@@ -1,0 +1,21 @@
+<section class="stream-demo timeline">
+  <div class="lesson">
+    <p class="tag">体験ガイド　／　タイムライン</p>
+    <h1>朝の投稿を探そう</h1>
+    <p>港町を歩いた人たちの架空の投稿です。下へスクロールして16件になったら、Kansu で「灯台」を検索してみましょう。</p>
+    <details open>
+      <summary>保存と検索を試すには</summary>
+      <p>拡張のポップアップで「タイムライン」を選び、「チュートリアルを試す」を押します。開いたページで上の手順を試し、「メインUIを切り替える」から「体験用のタイムライン」を選んで検索します。</p>
+      <p>体験を終えたら、設定からこのサービスと保存データを削除できます。</p>
+    </details>
+    <p class="choices"><a href="../tutorial/">本棚</a><a href="../chat/">ライブチャット</a></p>
+  </div>
+  <section class="stream-card" aria-label="タイムライン">
+    <div class="stream-heading"><h2>港町の散歩道</h2></div>
+    <div id="stream"></div>
+    <p id="progress" aria-live="polite"></p>
+    <button type="button" id="next" hidden>次の8件を表示</button>
+    <noscript>表示には JavaScript が必要です。</noscript>
+  </section>
+</section>
+<script type="module" src="../stream.js"></script>

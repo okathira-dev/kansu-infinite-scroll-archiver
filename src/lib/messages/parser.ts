@@ -1,3 +1,4 @@
+import { isTutorial } from "@/lib/tutorial";
 /**
  * `chrome.runtime` 等で受け取った生のメッセージをパースし、型付き `RequestMessage` に正規化する。
  *
@@ -55,7 +56,9 @@ export const parseRequestMessage = (input: unknown): ValidationResult<RequestMes
 
   switch (input.type) {
     case "configs/prepareTutorial":
-      return { ok: true, data: { type: "configs/prepareTutorial" } };
+      return isTutorial(input.payload)
+        ? { ok: true, data: { type: "configs/prepareTutorial", payload: input.payload } }
+        : messageError("message.payload", "体験例を選んでください。");
     case "configs/list":
       return { ok: true, data: { type: "configs/list" } };
     case "configs/save":

@@ -3,7 +3,7 @@ import { ArchiveBrowser } from "@/components/archive/ArchiveBrowser";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/Toaster";
 import type { ResponseMessage } from "@/lib/messages";
-import { tutorialUrl } from "@/lib/tutorial";
+import { type Tutorial, tutorials } from "@/lib/tutorial";
 import { PopupAppView } from "./PopupAppView";
 
 const TOGGLE_MAIN_UI_MESSAGE = {
@@ -81,20 +81,21 @@ export function PopupApp() {
     }
   };
 
-  const handleTutorial = async () => {
+  const handleTutorial = async (kind: Tutorial) => {
     setIsSubmitting(true);
     try {
       const reply: ResponseMessage = await browser.runtime.sendMessage({
         type: "configs/prepareTutorial",
+        payload: kind,
       });
       if (!reply.ok) {
         setStatus(reply.error.message);
         return;
       }
-      await browser.tabs.create({ url: tutorialUrl });
-      setStatus("体験用の本棚を開きました");
+      await browser.tabs.create({ url: tutorials[kind].url });
+      setStatus(`体験用の${tutorials[kind].label}を開きました`);
     } catch {
-      setStatus("体験用の本棚を開けませんでした。設定を確認してください。");
+      setStatus("体験ページを開けませんでした。設定を確認してください。");
     } finally {
       setIsSubmitting(false);
     }
@@ -138,8 +139,8 @@ export function PopupApp() {
       onToggleMainUi={() => {
         void handleToggleMainUi();
       }}
-      onTutorial={() => {
-        void handleTutorial();
+      onTutorial={(kind) => {
+        void handleTutorial(kind);
       }}
       onOpenOptions={() => {
         void handleOpenOptions();
