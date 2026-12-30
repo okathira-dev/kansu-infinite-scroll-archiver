@@ -63,10 +63,10 @@ describe("import-export JSON 補助", () => {
     expect(parsed.ok).toBe(false);
   });
 
-  it("通知設定を持たない旧形式には、設定のエラーより先にファイル形式を案内する", () => {
+  it("形式と通知設定がともに不正なときはファイル形式を先に案内する", () => {
     const json = JSON.stringify({
       ...samplePayload,
-      schemaVersion: 1,
+      schemaVersion: SUPPORTED_SCHEMA_VERSION + 1,
       service: { ...samplePayload.service, notificationSettings: undefined },
     });
     const result = parseImportJsonText(json);

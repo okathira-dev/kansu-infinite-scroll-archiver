@@ -202,7 +202,7 @@ export interface SearchQuery {
 [MDN: IDBDatabase.createObjectStore()](https://developer.mozilla.org/en-US/docs/Web/API/IDBDatabase/createObjectStore)、
 [MDN: IDBOpenDBRequest upgradeneeded](https://developer.mozilla.org/en-US/docs/Web/API/IDBOpenDBRequest/upgradeneeded_event)
 ）。  
-1.0.0 では専用の DB `kansu-archive-v1` を使います。0.x の DB は開かず、削除も移行もしません。新規作成時に通知の4項目を初期化し、保存時とインポート時に必須項目として検証します。読み込み時の補完は行いません。
+保存先は `kansu-archive-v1` です。新規作成時に通知の4項目を初期化し、保存時とインポート時に必須項目として検証します。
 
 固定テーブル + 複合キーで管理します（`FR-20`, `NFR-12`）。
 詳細な意図は

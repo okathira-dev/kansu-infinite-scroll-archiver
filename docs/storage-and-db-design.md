@@ -34,8 +34,6 @@ Kansu がブラウザ内でどのようにデータを永続化するか、現�
 
 実装の単一ソースは
 [`src/lib/db/kansuDb.ts`](../src/lib/db/kansuDb.ts)。
-1.0.0 は新しい保存領域から開始する。0.x の DB を読み込んだり、移行・削除したりしない。
-
 データベース名のデフォルトは `kansu-archive-v1` で、Dexie の `stores` 宣言は次のとおり。
 
 ```ts

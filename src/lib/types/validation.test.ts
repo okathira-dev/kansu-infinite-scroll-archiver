@@ -203,7 +203,7 @@ describe("インポートペイロードバリデーション", () => {
     expect(validateImportPayload(payload)).toEqual({ ok: true, data: payload });
   });
 
-  it.each([1, SUPPORTED_SCHEMA_VERSION + 1])(
+  it.each([SUPPORTED_SCHEMA_VERSION - 1, SUPPORTED_SCHEMA_VERSION + 1])(
     "非対応の形式 %i は専用コードで拒否する",
     (schemaVersion) => {
       expect(validateImportPayload({ ...payload, schemaVersion })).toMatchObject({
