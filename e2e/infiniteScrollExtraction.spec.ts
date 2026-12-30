@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { E2E_BACKGROUND_SYNC_TIMEOUT_MS, E2E_STEP_TIMEOUT_MS } from "./constants";
+import { createFeedConfig } from "./feedConfig";
 import { expect, sendRuntimeMessage, test } from "./fixtures";
 
 const FIXTURE_URL = "https://example.com/kansu-e2e/infinite-scroll";
@@ -70,22 +71,7 @@ test("無限スクロール抽出: 初回抽出とDOM追加後の再抽出", asy
     }>
   >(context, extensionId, {
     type: "configs/save",
-    payload: {
-      id: serviceId,
-      name: "E2E Infinite Scroll Fixture",
-      urlPatterns: ["https://example.com/kansu-e2e/*"],
-      observeRootSelector: "#feed",
-      itemSelector: ".item",
-      uniqueKeyField: "link",
-      fieldRules: [
-        { name: "link", selector: ".link", type: "linkUrl" },
-        { name: "title", selector: ".title", type: "text" },
-        { name: "thumbnail", selector: ".thumb", type: "imageUrl" },
-        { name: "digits", selector: ".title", type: "regex", regex: "(\\d+)" },
-      ],
-      enabled: true,
-      updatedAt: new Date().toISOString(),
-    },
+    payload: createFeedConfig(serviceId, "E2E Infinite Scroll Fixture"),
   });
   assertSuccess(saveResponse, "設定投入失敗");
 

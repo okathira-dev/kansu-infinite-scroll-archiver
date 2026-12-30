@@ -4,7 +4,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SUPPORTED_SCHEMA_VERSION } from "@/lib/import-export/schemaVersion";
-import type { ServiceConfig } from "@/lib/types";
+import { createNotificationSettings, type ServiceConfig } from "@/lib/types";
 import App from "./index";
 
 const {
@@ -36,6 +36,7 @@ const {
             uniqueKeyField: "id",
             fieldRules: [{ name: "id", selector: ".id", type: "text" as const }],
             enabled: true,
+            notificationSettings: createNotificationSettings(),
             updatedAt: "2026-04-09T00:00:00.000Z",
           },
           records: [],
@@ -104,6 +105,7 @@ describe("Options App", () => {
         uniqueKeyField: "id",
         fieldRules: [{ name: "id", selector: ".id", type: "text" }],
         enabled: true,
+        notificationSettings: createNotificationSettings(),
         updatedAt: "2026-04-09T00:00:00.000Z",
       },
     ];
@@ -138,6 +140,7 @@ describe("Options App", () => {
         uniqueKeyField: "id",
         fieldRules: [{ name: "id", selector: ".id", type: "text" }],
         enabled: true,
+        notificationSettings: createNotificationSettings(),
         updatedAt: "2026-04-09T00:00:00.000Z",
       },
     ];
@@ -150,6 +153,6 @@ describe("Options App", () => {
 
     expect(saveConfigMock).toHaveBeenCalledTimes(1);
     const savedConfig = saveConfigMock.mock.lastCall?.[0];
-    expect(savedConfig?.notificationSettings?.toast.showIncrementCount).toBe(false);
+    expect(savedConfig?.notificationSettings.toast.showIncrementCount).toBe(false);
   });
 });

@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ComponentProps } from "react";
 import { useArgs } from "storybook/preview-api";
 import type { SearchQuery, SearchResult, ServiceConfig } from "@/lib/types";
+import { createNotificationSettings } from "@/lib/types";
 import { ArchiveView } from "./ArchiveView";
 
 type ArchiveStoryArgs = ComponentProps<typeof ArchiveView>;
@@ -20,6 +21,7 @@ const demoConfigs: ServiceConfig[] = [
       { name: "url", selector: "a", type: "linkUrl" },
     ],
     enabled: true,
+    notificationSettings: createNotificationSettings(),
     updatedAt: "2026-04-12T00:00:00.000Z",
   },
 ];

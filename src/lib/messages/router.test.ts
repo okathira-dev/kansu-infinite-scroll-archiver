@@ -1,17 +1,13 @@
-import Dexie from "dexie";
-import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 import { describe, expect, it } from "vitest";
-import { KansuDb } from "@/lib/db";
+import { createTestDb } from "@/lib/db/createTestDb";
 import { SUPPORTED_SCHEMA_VERSION } from "@/lib/import-export/schemaVersion";
 import { RecordRepository, ServiceConfigRepository } from "@/lib/repositories";
 import { createTutorialConfig, tutorialId, tutorialUrl } from "@/lib/tutorial";
+import { createNotificationSettings } from "@/lib/types";
 import { MessageRouter } from "./router";
 
-let testDbSequence = 0;
-
 const createTestRouter = () => {
-  const db = new KansuDb(`kansu-router-test-${testDbSequence}`);
-  testDbSequence += 1;
+  const db = createTestDb();
   return {
     db,
     router: new MessageRouter({
@@ -19,11 +15,6 @@ const createTestRouter = () => {
       recordRepository: new RecordRepository(db),
     }),
   };
-};
-
-const closeAndDeleteDb = async (db: KansuDb) => {
-  db.close();
-  await db.delete();
 };
 
 const serviceConfigPayload = {
@@ -38,6 +29,7 @@ const serviceConfigPayload = {
     { name: "title", selector: ".title", type: "text" as const },
   ],
   enabled: true,
+  notificationSettings: createNotificationSettings(),
   updatedAt: new Date().toISOString(),
 };
 
@@ -70,48 +62,35 @@ const createImportPayload = (schemaVersion = SUPPORTED_SCHEMA_VERSION) => ({
 });
 
 describe("メッセージルータ", () => {
-  // Node 環境の Vitest には IndexedDB 実装がないため、Dexie の依存先をモックに差し替える。
-  // これにより本番コード（KansuDb / Repository）を変更せず、永続化経路をそのまま検証できる。
-  Dexie.dependencies.indexedDB = new IDBFactory();
-  Dexie.dependencies.IDBKeyRange = IDBKeyRange;
-
   it("体験用の設定は要求されたときだけ追加し、同時に開始しても重複しない", async () => {
     const { db, router } = createTestRouter();
-    try {
-      expect(await db.serviceConfigs.count()).toBe(0);
-      const request = { type: "configs/prepareTutorial" };
-      const replies = await Promise.all([router.handleRaw(request), router.handleRaw(request)]);
-      expect(replies.every((reply) => reply.ok)).toBe(true);
-      expect(await db.serviceConfigs.count()).toBe(1);
-      expect(await db.serviceConfigs.get(tutorialId)).toMatchObject({
-        enabled: true,
-        urlPatterns: [tutorialUrl],
-      });
-    } finally {
-      await closeAndDeleteDb(db);
-    }
+    expect(await db.serviceConfigs.count()).toBe(0);
+    const request = { type: "configs/prepareTutorial" };
+    const replies = await Promise.all([router.handleRaw(request), router.handleRaw(request)]);
+    expect(replies.every((reply) => reply.ok)).toBe(true);
+    expect(await db.serviceConfigs.count()).toBe(1);
+    expect(await db.serviceConfigs.get(tutorialId)).toMatchObject({
+      enabled: true,
+      urlPatterns: [tutorialUrl],
+    });
   });
 
   it.each([{ enabled: false }, { urlPatterns: ["https://example.org/*"] }])(
     "体験開始時に既存の無効設定や別の URL を変更しない %o",
     async (override) => {
       const { db, router } = createTestRouter();
-      try {
-        const original = { ...createTutorialConfig(), ...override, name: "変更済み" };
-        await db.serviceConfigs.add(original);
-        expect(await router.handleRaw({ type: "configs/prepareTutorial" })).toMatchObject({
-          ok: false,
-          error: { code: "TUTORIAL_CONFIG_CONFLICT" },
-        });
-        expect(await db.serviceConfigs.get(tutorialId)).toEqual(original);
-      } finally {
-        await closeAndDeleteDb(db);
-      }
+      const original = { ...createTutorialConfig(), ...override, name: "変更済み" };
+      await db.serviceConfigs.add(original);
+      expect(await router.handleRaw({ type: "configs/prepareTutorial" })).toMatchObject({
+        ok: false,
+        error: { code: "TUTORIAL_CONFIG_CONFLICT" },
+      });
+      expect(await db.serviceConfigs.get(tutorialId)).toEqual(original);
     },
   );
 
   it("未知の type ではバリデーションエラーを返す", async () => {
-    const { db, router } = createTestRouter();
+    const { router } = createTestRouter();
 
     const response = await router.handleRaw({
       type: "unknown/type",
@@ -121,11 +100,10 @@ describe("メッセージルータ", () => {
     if (!response.ok) {
       expect(response.error.code).toBe("VALIDATION_ERROR");
     }
-    await closeAndDeleteDb(db);
   });
 
   it("設定の保存と一覧取得を処理できる", async () => {
-    const { db, router } = createTestRouter();
+    const { router } = createTestRouter();
 
     const saveResponse = await router.handleRaw({
       type: "configs/save",
@@ -140,11 +118,10 @@ describe("メッセージルータ", () => {
       expect(data.configs).toHaveLength(1);
       expect(data.configs[0]?.id).toBe("service-1");
     }
-    await closeAndDeleteDb(db);
   });
 
   it("設定削除（関連レコード削除あり）を処理できる", async () => {
-    const { db, router } = createTestRouter();
+    const { router } = createTestRouter();
 
     await router.handleRaw({
       type: "configs/save",
@@ -200,11 +177,10 @@ describe("メッセージルータ", () => {
       const data = searchResponse.data as { total: number };
       expect(data.total).toBe(0);
     }
-    await closeAndDeleteDb(db);
   });
 
   it("一括 upsert と検索を処理できる", async () => {
-    const { db, router } = createTestRouter();
+    const { router } = createTestRouter();
 
     await router.handleRaw({
       type: "configs/save",
@@ -252,11 +228,10 @@ describe("メッセージルータ", () => {
       expect(data.total).toBe(1);
       expect(data.records[0]?.uniqueKey).toBe("r1");
     }
-    await closeAndDeleteDb(db);
   });
 
   it("サービス別保存件数を返せる", async () => {
-    const { db, router } = createTestRouter();
+    const { router } = createTestRouter();
 
     await router.handleRaw({
       type: "configs/save",
@@ -296,11 +271,10 @@ describe("メッセージルータ", () => {
     if (countResponse.ok) {
       expect(countResponse.data).toEqual({ count: 2 });
     }
-    await closeAndDeleteDb(db);
   });
 
   it("records/countsByService でサービス別件数をまとめて返せる", async () => {
-    const { db, router } = createTestRouter();
+    const { router } = createTestRouter();
 
     await router.handleRaw({
       type: "records/bulkUpsert",
@@ -346,11 +320,10 @@ describe("メッセージルータ", () => {
         countsByServiceId: { "svc-a": 2, "svc-b": 1 },
       });
     }
-    await closeAndDeleteDb(db);
   });
 
   it("サービス単位エクスポートを処理できる", async () => {
-    const { db, router } = createTestRouter();
+    const { router } = createTestRouter();
 
     await router.handleRaw({
       type: "configs/save",
@@ -389,11 +362,10 @@ describe("メッセージルータ", () => {
       expect(data.records).toHaveLength(1);
       expect(data.records[0]?.uniqueKey).toBe("r1");
     }
-    await closeAndDeleteDb(db);
   });
 
   it("インポートで upsert 集計を返せる", async () => {
-    const { db, router } = createTestRouter();
+    const { router } = createTestRouter();
 
     await router.handleRaw({
       type: "configs/save",
@@ -429,11 +401,50 @@ describe("メッセージルータ", () => {
         updated: 1,
       });
     }
-    await closeAndDeleteDb(db);
+  });
+
+  it("他サービスのレコードが混じったインポートは設定も全レコードも変更しない", async () => {
+    const { db, router } = createTestRouter();
+    const payload = createImportPayload();
+    const other = payload.records[1];
+    if (!other) throw new Error("2件目のデータが必要です");
+    other.serviceId = "service-2";
+    const config = { ...payload.service, name: "変更前" };
+    const original = {
+      ...other,
+      fieldValues: { title: { raw: "保存済み", normalized: "保存済み" } },
+    };
+    await db.serviceConfigs.add(config);
+    await db.records.add(original);
+    const response = await router.handleRaw({ type: "data/import", payload });
+    expect(response).toMatchObject({
+      ok: false,
+      error: {
+        code: "VALIDATION_ERROR",
+        details: [{ field: "message.payload.importPayload.records[1].serviceId" }],
+      },
+    });
+    expect(await db.serviceConfigs.toArray()).toEqual([config]);
+    expect(await db.records.toArray()).toEqual([original]);
+  });
+
+  it("レコードの書き込みに失敗したらインポート中の設定変更も取り消す", async () => {
+    const { db, router } = createTestRouter();
+    const payload = createImportPayload();
+    const original = { ...payload.service, name: "変更前" };
+    await db.serviceConfigs.add(original);
+    db.records.hook("creating", (_key, record) => {
+      if (record.uniqueKey === "r2") throw new Error("書き込み失敗");
+    });
+    await expect(router.handleRaw({ type: "data/import", payload })).rejects.toThrow(
+      "書き込み失敗",
+    );
+    expect(await db.serviceConfigs.toArray()).toEqual([original]);
+    expect(await db.records.count()).toBe(0);
   });
 
   it("非対応 schemaVersion では専用エラーを返す", async () => {
-    const { db, router } = createTestRouter();
+    const { router } = createTestRouter();
     const response = await router.handleRaw({
       type: "data/import",
       payload: createImportPayload(SUPPORTED_SCHEMA_VERSION + 1),
@@ -443,6 +454,5 @@ describe("メッセージルータ", () => {
     if (!response.ok) {
       expect(response.error.code).toBe("UNSUPPORTED_SCHEMA_VERSION");
     }
-    await closeAndDeleteDb(db);
   });
 });

@@ -42,7 +42,7 @@ import {
 } from "@/lib/storage/extensionStorageEstimate";
 import { useServiceConfigStore } from "@/lib/stores";
 import type { ServiceConfig, ServiceNotificationSettings } from "@/lib/types";
-import { resolveServiceNotificationSettings, validateServiceConfig } from "@/lib/types";
+import { createNotificationSettings, validateServiceConfig } from "@/lib/types";
 import { DataTransferSectionView } from "../feature/DataTransferSection";
 import { type EditableFieldRule, FieldRulesEditor } from "../feature/FieldRulesEditor";
 import { NotificationSettingsView } from "../feature/NotificationSettingsView";
@@ -76,7 +76,7 @@ const createDefaultEditorState = (): ConfigEditorState => ({
   itemSelector: "",
   uniqueKeyField: "title",
   enabled: true,
-  notificationSettings: resolveServiceNotificationSettings(undefined),
+  notificationSettings: createNotificationSettings(),
   fieldRules: [
     {
       uid: createUid(),
@@ -95,7 +95,7 @@ const toEditorState = (config: ServiceConfig): ConfigEditorState => ({
   itemSelector: config.itemSelector,
   uniqueKeyField: config.uniqueKeyField,
   enabled: config.enabled,
-  notificationSettings: resolveServiceNotificationSettings(config.notificationSettings),
+  notificationSettings: config.notificationSettings,
   fieldRules: config.fieldRules.map((fieldRule) => ({
     ...fieldRule,
     uid: createUid(),
@@ -124,7 +124,7 @@ const toServiceConfig = (editor: ConfigEditorState): ServiceConfig => ({
     regex: fieldRule.type === "regex" ? fieldRule.regex?.trim() : undefined,
   })),
   enabled: editor.enabled,
-  notificationSettings: resolveServiceNotificationSettings(editor.notificationSettings),
+  notificationSettings: editor.notificationSettings,
   updatedAt: new Date().toISOString(),
 });
 

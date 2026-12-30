@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { ExportPayload } from "@/lib/types";
 import {
   createExportFileName,
+  getValidationIssueMessage,
   parseImportJsonText,
   SUPPORTED_SCHEMA_VERSION,
   stringifyExportPayload,
@@ -62,13 +63,19 @@ describe("import-export JSON 補助", () => {
     expect(parsed.ok).toBe(false);
   });
 
-  it("非対応 schemaVersion を拒否する", () => {
-    const json = stringifyExportPayload({
+  it("通知設定を持たない旧形式には、設定のエラーより先にファイル形式を案内する", () => {
+    const json = JSON.stringify({
       ...samplePayload,
-      schemaVersion: SUPPORTED_SCHEMA_VERSION + 1,
+      schemaVersion: 1,
+      service: { ...samplePayload.service, notificationSettings: undefined },
     });
-    const parsed = parseImportJsonText(json);
-    expect(parsed.ok).toBe(false);
+    const result = parseImportJsonText(json);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(getValidationIssueMessage(result.errors)).toContain(
+        `schemaVersion が ${SUPPORTED_SCHEMA_VERSION}`,
+      );
+    }
   });
 
   it("エクスポートファイル名を組み立てる", () => {

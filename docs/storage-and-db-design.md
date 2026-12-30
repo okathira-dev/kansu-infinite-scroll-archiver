@@ -34,13 +34,14 @@ Kansu がブラウザ内でどのようにデータを永続化するか、現�
 
 実装の単一ソースは
 [`src/lib/db/kansuDb.ts`](../src/lib/db/kansuDb.ts)。
-データベース名のデフォルトは `kansu-archive` で、Dexie の `stores` 宣言は次のとおり。
+1.0.0 は新しい保存領域から開始する。0.x の DB を読み込んだり、移行・削除したりしない。
+
+データベース名のデフォルトは `kansu-archive-v1` で、Dexie の `stores` 宣言は次のとおり。
 
 ```ts
 this.version(1).stores({
-  serviceConfigs: "&id, enabled, updatedAt",
-  records: "&[serviceId+uniqueKey], serviceId, extractedAt",
-  appSettings: "&id",
+  serviceConfigs: "&id",
+  records: "&[serviceId+uniqueKey], serviceId",
 });
 ```
 
@@ -48,7 +49,6 @@ this.version(1).stores({
 | ------------------ | ------------------------------------------------------ |
 | `serviceConfigs`   | サービス設定（1 行 1 サービス）。主キー `id`。         |
 | `records`          | 抽出レコード。複合主鍵 `serviceId` + `uniqueKey`。     |
-| `appSettings`      | アプリ全体の追加設定（キー・値）。                     |
 
 ### `records` のキーとインデックス
 
@@ -141,7 +141,7 @@ Dexie のドキュメントは IndexedDB の利用しやすさ（複合キー、
 
 - 書き込み失敗（容量不足・プライベートモード等）を前提に、失敗時の復旧パスを持つ
   （[web.dev](https://web.dev/articles/indexeddb-best-practices)）。
-- ユーザーによる削除・改変、古いスキーマからの移行を想定して upgrade パスをテストする
+- 新しい DB での初期化と、インポートの途中で失敗したときのロールバックをテストする
   （[web.dev](https://web.dev/articles/indexeddb-best-practices)、
   [MDN: upgradeneeded](https://developer.mozilla.org/en-US/docs/Web/API/IDBOpenDBRequest/upgradeneeded_event)）。
 - 大きすぎるオブジェクトを 1 レコードへ詰め込まず、更新単位を細かく分ける

@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, waitFor } from "storybook/test";
-import { resolveServiceNotificationSettings } from "@/lib/types";
+import { createNotificationSettings } from "@/lib/types";
 import { NotificationSettingsView } from "./index";
 
 const meta = {
   component: NotificationSettingsView,
-  args: { value: resolveServiceNotificationSettings(undefined), onChange: () => undefined },
+  args: { value: createNotificationSettings(), onChange: () => undefined },
   render: function Settings({ value: initial }) {
     const [value, setValue] = useState(initial);
     return <NotificationSettingsView value={value} onChange={setValue} />;

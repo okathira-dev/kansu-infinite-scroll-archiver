@@ -39,8 +39,13 @@ const extractValidationIssues = (details: unknown): ValidationIssue[] => {
   return details.filter(isValidationIssue);
 };
 
+const unsupportedVersionMessage = `このファイルの形式には対応していません。schemaVersion が ${SUPPORTED_SCHEMA_VERSION} の JSON を選んでください。`;
+
 /** ValidationIssue 配列を簡潔な日本語メッセージに整形する。 */
 export const getValidationIssueMessage = (issues: ValidationIssue[]): string => {
+  if (issues.some((issue) => issue.code === "UNSUPPORTED_SCHEMA_VERSION")) {
+    return unsupportedVersionMessage;
+  }
   return `入力値が不正です（${summarizeFirstIssue(issues)}）`;
 };
 
@@ -50,7 +55,7 @@ export const getImportExportErrorMessage = (error: unknown): string => {
     switch (error.code) {
       // `MessageRouter.handleRaw` が schema 不一致専用に返すコード（import-export と揃える）
       case "UNSUPPORTED_SCHEMA_VERSION":
-        return `schemaVersion が未対応です（対応: ${SUPPORTED_SCHEMA_VERSION}）。`;
+        return unsupportedVersionMessage;
       case "SERVICE_NOT_FOUND":
         return "対象サービスが見つかりません。設定一覧を更新して再試行してください。";
       case "VALIDATION_ERROR": {

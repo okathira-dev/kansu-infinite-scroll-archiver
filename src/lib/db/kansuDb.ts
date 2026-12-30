@@ -1,12 +1,6 @@
 import Dexie, { type Table } from "dexie";
 import type { ExtractedRecord, ServiceConfig } from "@/lib/types";
 
-/** アプリケーション全体で使う追加設定テーブルの行。 */
-export interface AppSetting {
-  id: string;
-  value: unknown;
-}
-
 /**
  * Kansu の IndexedDB 定義。
  *
@@ -17,14 +11,12 @@ export interface AppSetting {
 export class KansuDb extends Dexie {
   serviceConfigs!: Table<ServiceConfig, string>;
   records!: Table<ExtractedRecord, [string, string]>;
-  appSettings!: Table<AppSetting, string>;
 
-  constructor(databaseName = "kansu-archive") {
+  constructor(databaseName = "kansu-archive-v1") {
     super(databaseName);
     this.version(1).stores({
-      serviceConfigs: "&id, enabled, updatedAt",
-      records: "&[serviceId+uniqueKey], serviceId, extractedAt",
-      appSettings: "&id",
+      serviceConfigs: "&id",
+      records: "&[serviceId+uniqueKey], serviceId",
     });
   }
 }

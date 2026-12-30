@@ -109,7 +109,6 @@ flowchart LR
   - Optionsへの導線
 - **Options**
   - サービス設定CRUD
-  - グローバル設定（`appSettings`）は IndexedDB にテーブルとして拡張余地を確保し、UI と読み書きメッセージは後続フェーズで追加する
   - データ管理（サービス単位のインポート/エクスポートを基本とし、全体操作への拡張余地を確保）
 
 ### 4.3. 共有モジュール
@@ -165,6 +164,10 @@ export interface ServiceConfig {
   uniqueKeyField: string;
   fieldRules: FieldRule[];
   enabled: boolean;
+  notificationSettings: {
+    badge: { showMonitoringIndicator: boolean; showTotalSavedCount: boolean };
+    toast: { enabled: boolean; showIncrementCount: boolean };
+  };
   updatedAt: string;
 }
 
@@ -199,6 +202,8 @@ export interface SearchQuery {
 [MDN: IDBDatabase.createObjectStore()](https://developer.mozilla.org/en-US/docs/Web/API/IDBDatabase/createObjectStore)、
 [MDN: IDBOpenDBRequest upgradeneeded](https://developer.mozilla.org/en-US/docs/Web/API/IDBOpenDBRequest/upgradeneeded_event)
 ）。  
+1.0.0 では専用の DB `kansu-archive-v1` を使います。0.x の DB は開かず、削除も移行もしません。新規作成時に通知の4項目を初期化し、保存時とインポート時に必須項目として検証します。読み込み時の補完は行いません。
+
 固定テーブル + 複合キーで管理します（`FR-20`, `NFR-12`）。
 詳細な意図は
 [storage-and-db-design.md の「固定ストアとバージョン管理」](storage-and-db-design.md#固定ストアとバージョン管理)
@@ -206,9 +211,8 @@ export interface SearchQuery {
 
 ```ts
 db.version(1).stores({
-  serviceConfigs: "&id, enabled, updatedAt",
-  records: "&[serviceId+uniqueKey], serviceId, extractedAt",
-  appSettings: "&id",
+  serviceConfigs: "&id",
+  records: "&[serviceId+uniqueKey], serviceId",
 });
 ```
 
@@ -333,7 +337,7 @@ export type ResponseMessage<T = unknown> =
 
 ```json
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "service": {},
   "records": [],
   "meta": {
@@ -344,7 +348,7 @@ export type ResponseMessage<T = unknown> =
 
 ### 9.2. ルール
 
-- インポート前に `schemaVersion` と必須フィールドを検証（`FR-41`）
+- `schemaVersion` は 2 のみ受け付ける。通知設定を含む必須項目と、全レコードの `serviceId` が `service.id` と一致することを保存前に検証する（`FR-41`）。未対応の形式は `UNSUPPORTED_SCHEMA_VERSION` で判定する。
 - 主キー衝突時はupsertで統一（`FR-42`）
 - 1サービス単位でtransaction実行し、途中失敗時はロールバック
 

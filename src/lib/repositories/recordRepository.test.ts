@@ -1,13 +1,8 @@
-import Dexie from "dexie";
-import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { KansuDb } from "@/lib/db";
+import { describe, expect, it } from "vitest";
+import { createTestDb } from "@/lib/db/createTestDb";
 import { normalizeForSearch } from "@/lib/search/textNormalization";
 import type { ExtractedRecord, SearchQuery } from "@/lib/types";
 import { RecordRepository } from "./recordRepository";
-
-let sequence = 0;
-const activeDbs: KansuDb[] = [];
 
 const createRecord = (params: {
   serviceId: string;
@@ -29,30 +24,7 @@ const createRecord = (params: {
   },
 });
 
-const createRepository = () => {
-  const db = new KansuDb(`kansu-record-test-${sequence}`);
-  sequence += 1;
-  activeDbs.push(db);
-  return new RecordRepository(db);
-};
-
-beforeAll(() => {
-  // Dexie は実行環境の IndexedDB 実装に依存するため、テストでは fake-indexeddb を注入する。
-  // これを行わないと `indexedDB` が未定義となり、Repository の transaction/bulkPut 検証ができない。
-  Dexie.dependencies.indexedDB = new IDBFactory();
-  Dexie.dependencies.IDBKeyRange = IDBKeyRange;
-});
-
-afterEach(async () => {
-  while (activeDbs.length > 0) {
-    const db = activeDbs.pop();
-    if (!db) {
-      continue;
-    }
-    db.close();
-    await db.delete();
-  }
-});
+const createRepository = () => new RecordRepository(createTestDb());
 
 describe("RecordRepository", () => {
   it("同一主キーの upsert を更新として集計できる", async () => {
@@ -74,6 +46,17 @@ describe("RecordRepository", () => {
     const records = await repository.listByServiceId("service-1");
     expect(records).toHaveLength(1);
     expect(records[0]?.fieldValues.title?.raw).toBe("更新タイトル");
+  });
+
+  it("複合キーの区切りと同じ文字が値に含まれても別のレコードとして集計する", async () => {
+    const repository = createRepository();
+    const first = createRecord({ serviceId: "a::b", uniqueKey: "c", title: "1" });
+    const second = createRecord({ serviceId: "a", uniqueKey: "b::c", title: "2" });
+    expect(await repository.bulkUpsert([first, second, first])).toEqual({
+      processed: 3,
+      created: 2,
+      updated: 1,
+    });
   });
 
   it("countByServiceId が保存件数を返す", async () => {

@@ -1,5 +1,7 @@
+import { SUPPORTED_SCHEMA_VERSION } from "@/lib/import-export/schemaVersion";
 import type { ResponseMessage } from "@/lib/messages";
 import type { ExtractedRecord, SearchResult, ServiceConfig } from "@/lib/types";
+import { createNotificationSettings } from "@/lib/types";
 
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
@@ -17,6 +19,7 @@ const defaultConfigs: ServiceConfig[] = [
       { name: "author", selector: ".author", type: "text" },
     ],
     enabled: true,
+    notificationSettings: createNotificationSettings(),
     updatedAt: "2026-04-05T00:00:00.000Z",
   },
 ];
@@ -114,7 +117,7 @@ const mockBrowser = {
             return error("NOT_FOUND", "service config not found");
           }
           return ok({
-            schemaVersion: 1,
+            schemaVersion: SUPPORTED_SCHEMA_VERSION,
             service,
             records: records.filter((item) => item.serviceId === payload.serviceId),
             meta: {
