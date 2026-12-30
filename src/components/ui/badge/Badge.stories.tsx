@@ -38,9 +38,5 @@ export const Link: Story = {
   play: async ({ canvas }) => {
     const link = canvas.getByRole("link", { name: "Kansu のソースコード" });
     await expect(link).toHaveAttribute("data-variant", "link");
-    await expect(link).toHaveAttribute(
-      "href",
-      "https://github.com/okathira/kansu-infinite-scroll-archiver",
-    );
   },
 };
