@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import type { BrowserContext } from "@playwright/test";
 import { E2E_BACKGROUND_SYNC_TIMEOUT_MS, E2E_STEP_TIMEOUT_MS } from "./constants";
 import { createFeedConfig } from "./feedConfig";
 import { expect, sendRuntimeMessage, test } from "./fixtures";
@@ -156,30 +157,32 @@ test("無限スクロール抽出: 初回抽出とDOM追加後の再抽出", asy
   expect(post13?.fieldValues.digits?.raw).toBe("13");
 });
 
+const readBadges = async (context: BrowserContext, extensionId: string) => {
+  const worker = context
+    .serviceWorkers()
+    .find((entry) => entry.url().startsWith(`chrome-extension://${extensionId}/`));
+  if (!worker) throw new Error("拡張のワーカーが見つかりません");
+  return worker.evaluate(async () => {
+    const api = (
+      globalThis as {
+        chrome?: {
+          tabs: { query: (filter: object) => Promise<{ id: number }[]> };
+          action: { getBadgeText: (options: { tabId: number }) => Promise<string> };
+        };
+      }
+    ).chrome;
+    if (!api) throw new Error("バッジを取得できません");
+    const tabs = await api.tabs.query({});
+    return Promise.all(tabs.map(({ id }) => api.action.getBadgeText({ tabId: id })));
+  });
+};
+
 test("サービス別の監視バッジと保存通知が対象タブだけに反映される", async ({
   context,
   page,
   extensionId,
 }) => {
-  const badge = async () => {
-    const worker = context
-      .serviceWorkers()
-      .find((entry) => entry.url().startsWith(`chrome-extension://${extensionId}/`));
-    if (!worker) throw new Error("拡張のワーカーが見つかりません");
-    return worker.evaluate(async () => {
-      const api = (
-        globalThis as {
-          chrome?: {
-            tabs: { query: (filter: object) => Promise<{ id: number }[]> };
-            action: { getBadgeText: (options: { tabId: number }) => Promise<string> };
-          };
-        }
-      ).chrome;
-      if (!api) throw new Error("バッジを取得できません");
-      const tabs = await api.tabs.query({});
-      return Promise.all(tabs.map(({ id }) => api.action.getBadgeText({ tabId: id })));
-    });
-  };
+  const badge = () => readBadges(context, extensionId);
   await page.route(FIXTURE_URL, (route) =>
     route.fulfill({ contentType: "text/html", body: '<main id="feed"></main>' }),
   );
@@ -245,3 +248,57 @@ test("サービス別の監視バッジと保存通知が対象タブだけに�
   await page.goto("about:blank");
   await expect.poll(badge, { timeout: E2E_BACKGROUND_SYNC_TIMEOUT_MS }).not.toContain("ON");
 });
+
+for (const action of ["無効化", "削除"] as const) {
+  test(`開いたままのタブで設定を${action}すると監視と保存が停止する`, async ({
+    context,
+    page,
+    extensionId,
+  }) => {
+    const config = createFeedConfig("stop", "監視停止");
+    const send = (type: string, payload: unknown) =>
+      sendRuntimeMessage<{ ok: boolean; data?: { count: number }; error?: { code: string } }>(
+        context,
+        extensionId,
+        { type, payload },
+      );
+    await page.route(FIXTURE_URL, (route) =>
+      route.fulfill({
+        contentType: "text/html",
+        body: '<main id="feed"><div class="item"><a class="link" href="/a">A</a></div></main>',
+      }),
+    );
+    expect((await send("configs/save", config)).ok).toBe(true);
+    await page.goto(FIXTURE_URL);
+    const badges = () => readBadges(context, extensionId);
+    const sync = { timeout: E2E_BACKGROUND_SYNC_TIMEOUT_MS };
+    await expect.poll(badges, sync).toContain("1");
+    const result =
+      action === "削除"
+        ? await send("configs/delete", { id: config.id, deleteRecords: true })
+        : await send("configs/save", { ...config, enabled: false });
+    expect(result.ok).toBe(true);
+    await expect.poll(async () => (await badges()).every((text) => text === ""), sync).toBe(true);
+    await page
+      .locator("#feed")
+      .evaluate((feed) =>
+        feed.insertAdjacentHTML(
+          "beforeend",
+          '<div class="item"><a class="link" href="/b">B</a></div>',
+        ),
+      );
+    const late = await send("records/bulkUpsert", {
+      records: [
+        {
+          serviceId: config.id,
+          uniqueKey: "b",
+          extractedAt: new Date().toISOString(),
+          fieldValues: { link: { raw: "b", normalized: "b" } },
+        },
+      ],
+    });
+    expect(late.error?.code).toBe("MONITORING_STOPPED");
+    const count = await send("records/countByServiceId", { serviceId: config.id });
+    expect(count.data?.count).toBe(action === "削除" ? 0 : 1);
+  });
+}

@@ -2,7 +2,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { browser } from "wxt/browser";
 import { parseRequestMessage } from "@/lib/messages";
-import { startContentEngine } from "./engine";
+import { createContentEngine } from "./engine";
 import { sampleServiceConfig } from "./fixtures";
 
 afterEach(() => {
@@ -39,7 +39,7 @@ it("初回保存中に追加された項目を、保存完了後にまとめて�
     return { ok: true, data: { count: 0 } };
   });
 
-  const started = startContentEngine();
+  const started = createContentEngine().refresh();
   await vi.advanceTimersByTimeAsync(0);
   expect(batches).toEqual([["a"]]);
   append("b");
@@ -51,4 +51,40 @@ it("初回保存中に追加された項目を、保存完了後にまとめて�
   await started;
   await vi.runAllTimersAsync();
   expect(batches).toEqual([["a"], ["a", "b", "c"]]);
+});
+
+it("監視停止時に保留中の抽出を破棄し、再開まで追加を保存しない", async () => {
+  vi.useFakeTimers();
+  const config = { ...sampleServiceConfig, urlPatterns: [location.href] };
+  document.body.innerHTML =
+    '<div id="feed"><div class="item"><span class="id">1</span></div></div>';
+  const batches: number[] = [];
+  vi.spyOn(browser.runtime, "sendMessage").mockImplementation(async (request) => {
+    const parsed = parseRequestMessage(request);
+    if (!parsed.ok) return { ok: false };
+    const message = parsed.data;
+    if (message.type === "configs/list") return { ok: true, data: { configs: [{ ...config }] } };
+    if (message.type === "records/bulkUpsert") {
+      batches.push(message.payload.records.length);
+      return { ok: true, data: { processed: 1, created: 1, updated: 0 } };
+    }
+    return { ok: true, data: { count: 0 } };
+  });
+  const engine = createContentEngine();
+  await engine.refresh();
+  const append = () =>
+    document
+      .querySelector("#feed")
+      ?.insertAdjacentHTML("beforeend", '<div class="item"><span class="id">2</span></div>');
+  append();
+  await vi.advanceTimersByTimeAsync(0);
+  config.enabled = false;
+  await engine.refresh();
+  await vi.runAllTimersAsync();
+  append();
+  await vi.runAllTimersAsync();
+  expect(batches).toEqual([1]);
+  config.enabled = true;
+  await engine.refresh();
+  expect(batches).toHaveLength(2);
 });

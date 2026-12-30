@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { SUPPORTED_SCHEMA_VERSION } from "../src/lib/import-export/schemaVersion";
 import { createNotificationSettings } from "../src/lib/types/domain";
 import { E2E_STEP_TIMEOUT_MS } from "./constants";
 import { expect, sendRuntimeMessage, test } from "./fixtures";
@@ -17,39 +18,43 @@ test("保存データをポップアップ・独立したウィンドウ・設�
   extensionId,
 }) => {
   const now = new Date().toISOString();
-  for (const [id, name, enabled, titles] of [
-    ["a", "書店", true, ["小説"]],
-    ["b", "図書館", false, ["絵本", "図鑑"]],
-  ] as const) {
-    const saved = await sendRuntimeMessage<{ ok: boolean }>(context, extensionId, {
-      type: "configs/save",
+  // 停止中のサービスにもインポートなら保存できる。
+  const seed = async (
+    id: string,
+    name: string,
+    enabled: boolean,
+    titles: string[],
+    field = "title",
+  ) => {
+    const response = await sendRuntimeMessage<{ ok: boolean }>(context, extensionId, {
+      type: "data/import",
       payload: {
-        id,
-        name,
-        enabled,
-        notificationSettings: createNotificationSettings(),
-        updatedAt: now,
-        urlPatterns: [`https://example.org/${id}/*`],
-        observeRootSelector: "body",
-        itemSelector: "article",
-        uniqueKeyField: "title",
-        fieldRules: [{ name: "title", selector: "h2", type: "text" }],
-      },
-    });
-    expect(saved.ok).toBe(true);
-    const inserted = await sendRuntimeMessage<{ ok: boolean }>(context, extensionId, {
-      type: "records/bulkUpsert",
-      payload: {
+        schemaVersion: SUPPORTED_SCHEMA_VERSION,
+        meta: { exportedAt: now },
+        service: {
+          id,
+          name,
+          enabled,
+          notificationSettings: createNotificationSettings(),
+          updatedAt: now,
+          urlPatterns: [`https://example.org/${id}/*`],
+          observeRootSelector: "body",
+          itemSelector: "article",
+          uniqueKeyField: field,
+          fieldRules: [{ name: field, selector: "h2", type: "text" }],
+        },
         records: titles.map((raw) => ({
           serviceId: id,
           uniqueKey: raw,
           extractedAt: now,
-          fieldValues: { title: { raw, normalized: raw } },
+          fieldValues: { [field]: { raw, normalized: raw } },
         })),
       },
     });
-    expect(inserted.ok).toBe(true);
-  }
+    expect(response.ok).toBe(true);
+  };
+  await seed("a", "書店", true, ["小説"]);
+  await seed("b", "図書館", false, ["絵本", "図鑑"]);
 
   const popup = await context.newPage();
   await openPopup(popup, extensionId);
@@ -75,55 +80,13 @@ test("保存データをポップアップ・独立したウィンドウ・設�
   await selectService(page, "図書館");
   await expect(page.getByRole("cell", { name: "絵本" })).toBeVisible();
   await expect(page.getByRole("cell", { name: "小説" })).toHaveCount(0);
-  const added = await sendRuntimeMessage<{ ok: boolean }>(context, extensionId, {
-    type: "records/bulkUpsert",
-    payload: {
-      records: [
-        {
-          serviceId: "b",
-          uniqueKey: "地図",
-          extractedAt: now,
-          fieldValues: { title: { raw: "地図", normalized: "地図" } },
-        },
-      ],
-    },
-  });
-  expect(added.ok).toBe(true);
+  await seed("b", "図書館", false, ["地図"]);
   await archive.getByRole("button", { name: "再読み込み" }).click();
   await expect(archive.getByRole("cell", { name: "地図" })).toBeVisible();
   await expect(archive.getByPlaceholder("キーワードを入力")).toHaveValue("図");
   await expect(archive.getByRole("cell", { name: "絵本" })).toHaveCount(0);
   // 開いている間に選択中の検索・ソート項目が別の名前に変わった場合も再検索する。
-  const changed = await sendRuntimeMessage<{ ok: boolean }>(context, extensionId, {
-    type: "configs/save",
-    payload: {
-      id: "b",
-      name: "図書館",
-      enabled: false,
-      notificationSettings: createNotificationSettings(),
-      updatedAt: now,
-      urlPatterns: ["https://example.org/b/*"],
-      observeRootSelector: "body",
-      itemSelector: "article",
-      uniqueKeyField: "book",
-      fieldRules: [{ name: "book", selector: "h2", type: "text" }],
-    },
-  });
-  expect(changed.ok).toBe(true);
-  const renamed = await sendRuntimeMessage<{ ok: boolean }>(context, extensionId, {
-    type: "records/bulkUpsert",
-    payload: {
-      records: [
-        {
-          serviceId: "b",
-          uniqueKey: "図録",
-          extractedAt: now,
-          fieldValues: { book: { raw: "図録", normalized: "図録" } },
-        },
-      ],
-    },
-  });
-  expect(renamed.ok).toBe(true);
+  await seed("b", "図書館", false, ["図録"], "book");
   await archive.getByRole("button", { name: "再読み込み" }).click();
   await expect(archive.getByRole("cell", { name: "図録" })).toBeVisible();
   await expect(archive.getByRole("cell", { name: "地図" })).toHaveCount(0);

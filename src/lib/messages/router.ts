@@ -114,21 +114,22 @@ export class MessageRouter {
     id: string;
     deleteRecords?: boolean;
   }): Promise<ResponseMessage> {
-    const deleted = await this.serviceConfigRepository.delete(payload.id);
-    if (!deleted) {
+    const deletedRecords = await this.serviceConfigRepository.delete(
+      payload.id,
+      payload.deleteRecords,
+    );
+    if (deletedRecords === null) {
       return createErrorResponse("SERVICE_NOT_FOUND", "service config was not found", {
         serviceId: payload.id,
       });
     }
 
-    const deletedRecords = payload.deleteRecords
-      ? await this.recordRepository.deleteByServiceId(payload.id)
-      : 0;
     return createSuccessResponse({ configId: payload.id, deletedRecords });
   }
 
   private async handleBulkUpsert(records: ImportPayload["records"]): Promise<ResponseMessage> {
     const result = await this.recordRepository.bulkUpsert(records);
+    if (!result) return createErrorResponse("MONITORING_STOPPED", "service is disabled or missing");
     return createSuccessResponse(result);
   }
 

@@ -274,8 +274,10 @@ describe("メッセージルータ", () => {
   });
 
   it("records/countsByService でサービス別件数をまとめて返せる", async () => {
-    const { router } = createTestRouter();
-
+    const { db, router } = createTestRouter();
+    await db.serviceConfigs.bulkAdd(
+      ["svc-a", "svc-b"].map((id) => ({ ...serviceConfigPayload, id })),
+    );
     await router.handleRaw({
       type: "records/bulkUpsert",
       payload: {
@@ -454,5 +456,127 @@ describe("メッセージルータ", () => {
     if (!response.ok) {
       expect(response.error.code).toBe("UNSUPPORTED_SCHEMA_VERSION");
     }
+  });
+
+  it.each(["無効化", "削除"])(
+    "%s 後に届いた保存要求は拒否し、他サービスは保存する",
+    async (action) => {
+      const { db, router } = createTestRouter();
+      const { service, records } = createImportPayload();
+      const other = { ...service, id: "other" };
+      await db.serviceConfigs.bulkAdd([service, other]);
+      if (action === "無効化") {
+        await router.handleRaw({ type: "configs/save", payload: { ...service, enabled: false } });
+      } else {
+        await router.handleRaw({
+          type: "configs/delete",
+          payload: { id: service.id, deleteRecords: true },
+        });
+      }
+      const save = (serviceId: string) =>
+        router.handleRaw({
+          type: "records/bulkUpsert",
+          payload: { records: records.map((record) => ({ ...record, serviceId })) },
+        });
+      expect(await save(service.id)).toMatchObject({
+        ok: false,
+        error: { code: "MONITORING_STOPPED" },
+      });
+      expect(await save(other.id)).toMatchObject({ ok: true, data: { created: 2 } });
+      expect((await db.records.toArray()).map((r) => r.serviceId)).toEqual(["other", "other"]);
+    },
+  );
+
+  it("連動削除に失敗したら設定と保存データを戻し、再試行で対象だけを削除する", async () => {
+    const { db, router } = createTestRouter();
+    const { service, records } = createImportPayload();
+    await db.serviceConfigs.add(service);
+    await db.records.bulkAdd([...records, ...records.map((r) => ({ ...r, serviceId: "other" }))]);
+    const fail = () => {
+      throw new Error("削除失敗");
+    };
+    db.records.hook("deleting", fail);
+    const request = { type: "configs/delete", payload: { id: service.id, deleteRecords: true } };
+    await expect(router.handleRaw(request)).rejects.toThrow("削除失敗");
+    expect(await db.serviceConfigs.get(service.id)).toEqual(service);
+    expect(await db.records.count()).toBe(4);
+    db.records.hook("deleting").unsubscribe(fail);
+    expect(await router.handleRaw(request)).toMatchObject({
+      ok: true,
+      data: { deletedRecords: 2 },
+    });
+    expect((await db.records.toArray()).map((r) => r.serviceId)).toEqual(["other", "other"]);
+  });
+
+  it("設定だけを削除した場合はレコードを残す", async () => {
+    const { db, router } = createTestRouter();
+    const { service, records } = createImportPayload();
+    await db.serviceConfigs.add(service);
+    await db.records.bulkAdd(records);
+    expect(
+      await router.handleRaw({ type: "configs/delete", payload: { id: service.id } }),
+    ).toMatchObject({ ok: true, data: { deletedRecords: 0 } });
+    expect(await db.serviceConfigs.count()).toBe(0);
+    expect(await db.records.toArray()).toEqual(records);
+  });
+
+  it("インポート後はファイル内の検索値にかかわらず表示値を正規化して検索する", async () => {
+    const { router } = createTestRouter();
+    const payload = createImportPayload();
+    payload.records = payload.records.map((record) => ({
+      ...record,
+      fieldValues: { ...record.fieldValues, title: { raw: "青い　ホン", normalized: "赤い本" } },
+    }));
+    expect(await router.handleRaw({ type: "data/import", payload })).toMatchObject({ ok: true });
+    const search = (keyword: string, target = "title") =>
+      router.handleRaw({
+        type: "records/search",
+        payload: {
+          serviceId: payload.service.id,
+          keyword,
+          targetFieldNames: [target],
+          sortBy: "title",
+          sortOrder: "asc",
+          page: 1,
+          pageSize: 10,
+        },
+      });
+    expect(await search("青い ほん")).toMatchObject({ ok: true, data: { total: 2 } });
+    expect(await search("赤い本")).toMatchObject({ ok: true, data: { total: 0 } });
+    expect(await search("青い ほん", "id")).toMatchObject({ ok: true, data: { total: 0 } });
+  });
+
+  it.each([
+    [{ observeRootSelector: "[" }, "observeRootSelector"],
+    [{ itemSelector: "div >" }, "itemSelector"],
+    [{ fieldRules: [{ name: "id", type: "text", selector: "div..x" }] }, "fieldRules[0].selector"],
+    [
+      {
+        fieldRules: [
+          ...serviceConfigPayload.fieldRules,
+          { name: "id", type: "text", selector: ".extra" },
+        ],
+      },
+      "fieldRules[2].name",
+    ],
+  ] as const)("設定保存と取り込みで不正な入力を拒否する（%j）", async (change, field) => {
+    const { db, router } = createTestRouter();
+    const service = { ...serviceConfigPayload, ...change };
+    for (const request of [
+      { type: "configs/save", payload: service },
+      { type: "data/import", payload: { ...createImportPayload(), service } },
+    ]) {
+      expect(await router.handleRaw(request)).toMatchObject({
+        ok: false,
+        error: {
+          code: "VALIDATION_ERROR",
+          details: expect.arrayContaining([
+            expect.objectContaining({ field: expect.stringContaining(field) }),
+          ]),
+        },
+      });
+    }
+    expect(await db.serviceConfigs.count()).toBe(0);
+    expect(await db.records.count()).toBe(0);
   });
 });

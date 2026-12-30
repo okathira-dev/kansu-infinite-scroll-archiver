@@ -2,9 +2,10 @@
  * メッセージ payload や保存前設定のランタイム検証。
  *
  * 外部（メッセージ・JSON）から入る `unknown` を扱うため、型アサーションではなくここで弾く。
- * エラーメッセージは英語のまま（`details` 用・デバッグ向け）。呼び出し側でユーザー向け文言にマップしてよい。
+ * 入力欄ごとに検証エラーを集め、設定編集やインポートの画面で表示する。
  */
 
+import { createParser } from "css-selector-parser";
 import { SUPPORTED_SCHEMA_VERSION } from "@/lib/import-export/schemaVersion";
 import type {
   ExtractedRecord,
@@ -42,6 +43,21 @@ const asNonEmptyString = (
     return null;
   }
   return value;
+};
+
+// Service Worker に DOM はない。画面側ではブラウザの構文チェックも通す。
+const parseSelector = createParser();
+const asSelector = (input: unknown, field: string, issues: ValidationIssue[]): string | null => {
+  const selector = asNonEmptyString(input, field, issues);
+  if (!selector) return null;
+  try {
+    parseSelector(selector);
+    if (typeof document !== "undefined") document.createDocumentFragment().querySelector(selector);
+    return selector;
+  } catch {
+    issues.push({ field, message: "CSS セレクターの構文を確認してください。" });
+    return null;
+  }
 };
 
 const asString = (value: unknown, field: string, issues: ValidationIssue[]): string | null => {
@@ -175,7 +191,7 @@ const parseFieldRule = (
   }
 
   const name = asNonEmptyString(input.name, `${field}.name`, issues);
-  const selector = asNonEmptyString(input.selector, `${field}.selector`, issues);
+  const selector = asSelector(input.selector, `${field}.selector`, issues);
 
   if (!isFieldType(input.type)) {
     issues.push({
@@ -252,12 +268,12 @@ export const validateServiceConfig = (input: unknown): ValidationResult<ServiceC
   const id = asNonEmptyString(input.id, "serviceConfig.id", issues);
   const name = asNonEmptyString(input.name, "serviceConfig.name", issues);
   const urlPatterns = asStringArray(input.urlPatterns, "serviceConfig.urlPatterns", issues);
-  const observeRootSelector = asNonEmptyString(
+  const observeRootSelector = asSelector(
     input.observeRootSelector,
     "serviceConfig.observeRootSelector",
     issues,
   );
-  const itemSelector = asNonEmptyString(input.itemSelector, "serviceConfig.itemSelector", issues);
+  const itemSelector = asSelector(input.itemSelector, "serviceConfig.itemSelector", issues);
   const uniqueKeyField = asNonEmptyString(
     input.uniqueKeyField,
     "serviceConfig.uniqueKeyField",
@@ -273,6 +289,7 @@ export const validateServiceConfig = (input: unknown): ValidationResult<ServiceC
   const enabled = asBoolean(input.enabled, "serviceConfig.enabled", issues);
 
   const parsedFieldRules: FieldRule[] = [];
+  const fieldNames = new Set<string>();
   if (!Array.isArray(input.fieldRules) || input.fieldRules.length === 0) {
     issues.push({ field: "serviceConfig.fieldRules", message: "must be a non-empty array" });
   } else {
@@ -283,6 +300,14 @@ export const validateServiceConfig = (input: unknown): ValidationResult<ServiceC
         issues,
       );
       if (parsedRule) {
+        const name = parsedRule.name.trim();
+        if (fieldNames.has(name)) {
+          issues.push({
+            field: `serviceConfig.fieldRules[${index}].name`,
+            message: `フィールド名「${name}」が重複しています。`,
+          });
+        }
+        fieldNames.add(name);
         parsedFieldRules.push(parsedRule);
       }
     }

@@ -135,11 +135,12 @@ flowchart LR
 
 1. Options UI でサービス設定を更新する（グローバル設定 UI は後続フェーズ）
 2. Options UI が Background へ保存要求を送る
-3. Background が IndexedDB へ永続化する。Content Script へ設定変更を伝える方式（`runtime` メッセージ、タブの再読み込み、エントリの再実行など）は実装方針として選択する
+3. 設定保存・取り込みともに、Service Worker でも使える `css-selector-parser` で構文を調べる。DOM があれば空の DocumentFragment でも検査する。実ページに一致する要素があるかは問わない。フィールド名は前後の空白を除いて重複を検査する。
+4. Background は IndexedDB への保存結果を一度返してから表示を更新する。バッジ更新の失敗は警告に留める。設定と保存データの同時削除は両テーブルを含む単一の書き込みトランザクションで行う。
 
 **Options の保存・削除失敗通知**: 保存・削除 API が失敗したとき、ストアの `error` と画面の `toast` を二重に出さない。失敗理由の即時通知はハンドラ側のトーストに寄せ、一覧取得（`fetchConfigs`）失敗などは従来どおりストアの `error` を UI が表示してよい。
 
-**メイン UI と Options の同時利用**: メイン UI が開いたまま Options で設定を変えた場合、いつ `configs/list` 相当の再取得を行うかは仕様として固定していない。再マウント・明示メッセージ・ページ再読み込みのいずれかで整合を取る余地がある（リリース前に方針を決める）。
+設定変更の通知を受けたタブは設定を再取得し、適用する設定が変わったら監視・保留中の処理を中止してバッジを解除する。並行する取得では最後の要求だけを採用する。送信済みの抽出結果についても、書き込みと同じトランザクションで設定の存在と有効状態を確認する。
 
 ## 5. データモデル
 
@@ -308,7 +309,7 @@ export type ResponseMessage<T = unknown> =
   [MDN: String.prototype.normalize()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/normalize)
   ）。
 - かな差吸収のため `wanakana.toHiragana` を適用し、`passRomaji: true` / `convertLongVowelMark: false` を固定して英字の過変換と長音の過展開を避ける
-- 正規化は保存時に `fieldValues.*.normalized` へ事前計算し、検索時は `targetFieldNames` の対象だけ照合する（`FR-21`, `NFR-01`）
+- JSON 取り込み時も `raw` から正規化し直す。正規化は保存時に `fieldValues.*.normalized` へ事前計算し、検索時は `targetFieldNames` の対象だけ照合する（`FR-21`, `NFR-01`）
 - 辞書同梱は行わず、自動読み変換（漢字→かな）は対象外とする
 
 ### 8.2. ソート

@@ -27,12 +27,12 @@ export class ServiceConfigRepository {
     return this.db.serviceConfigs.get(id);
   }
 
-  async delete(id: string): Promise<boolean> {
-    const existing = await this.findById(id);
-    if (!existing) {
-      return false;
-    }
-    await this.db.serviceConfigs.delete(id);
-    return true;
+  /** 連動削除の失敗時は設定も戻し、同じ操作を再試行できるようにする。 */
+  async delete(id: string, deleteRecords = false): Promise<number | null> {
+    return this.db.transaction("rw", this.db.serviceConfigs, this.db.records, async () => {
+      if (!(await this.findById(id))) return null;
+      await this.db.serviceConfigs.delete(id);
+      return deleteRecords ? this.db.records.where("serviceId").equals(id).delete() : 0;
+    });
   }
 }

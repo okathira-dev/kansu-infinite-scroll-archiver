@@ -129,14 +129,40 @@ const sendBulkUpsert = async (records: ExtractedRecord[]): Promise<BulkUpsertSum
   }
 };
 
-/** Content Script の抽出エンジンを起動する。 */
-export const startContentEngine = async (): Promise<void> => {
-  const currentUrl = window.location.href;
-  const config = await fetchMatchedServiceConfig(currentUrl);
-  if (!config) {
-    return;
-  }
+/** 設定更新とページ終了で、保留中の監視開始も取り消す。 */
+export const createContentEngine = () => {
+  let generation = 0;
+  let stopped = false;
+  let current: { signature: string; controller: AbortController } | undefined;
+  const refresh = async () => {
+    if (stopped) return;
+    const request = ++generation;
+    const url = window.location.href;
+    const config = await fetchMatchedServiceConfig(url);
+    if (request !== generation || stopped) return;
+    const signature = JSON.stringify([url, config]);
+    if (current?.signature === signature) return;
+    current?.controller.abort();
+    current = undefined;
+    if (!config) return;
+    const controller = new AbortController();
+    current = { signature, controller };
+    await observeConfig(config, url, controller.signal);
+  };
+  const stop = () => {
+    stopped = true;
+    current?.controller.abort();
+    current = undefined;
+  };
+  window.addEventListener("pagehide", stop, { once: true });
+  return { refresh };
+};
 
+const observeConfig = async (
+  config: ServiceConfig,
+  currentUrl: string,
+  signal: AbortSignal,
+): Promise<void> => {
   const observeRoot = resolveObserveRoot(config.observeRootSelector);
   if (!observeRoot) {
     console.warn("Kansu: 監視ルートが見つかりません", {
@@ -164,7 +190,10 @@ export const startContentEngine = async (): Promise<void> => {
     }
   };
 
+  if (signal.aborted) return;
+  signal.addEventListener("abort", () => void notifyMonitoringState(false), { once: true });
   await notifyMonitoringState(true, persistedRecordCount);
+  if (signal.aborted) return;
 
   const flushExtraction = async () => {
     const extractionStartAt = performance.now();
@@ -179,8 +208,9 @@ export const startContentEngine = async (): Promise<void> => {
       return;
     }
     const summary = await sendBulkUpsert(records);
-    if (summary) {
+    if (summary && !signal.aborted) {
       const totalSaved = await fetchRecordCountByServiceId(config.id);
+      if (signal.aborted) return;
       const detail: SaveSummaryEventDetail = {
         serviceId: config.id,
         serviceName: config.name,
@@ -213,13 +243,14 @@ export const startContentEngine = async (): Promise<void> => {
 
   observer.observe(observeRoot, { childList: true, subtree: true });
 
-  const cleanup = () => {
-    observer.disconnect();
-    batchProcessor.stop();
-    void notifyMonitoringState(false);
-    window.removeEventListener("pagehide", cleanup);
-  };
-  window.addEventListener("pagehide", cleanup, { once: true });
+  signal.addEventListener(
+    "abort",
+    () => {
+      observer.disconnect();
+      batchProcessor.stop();
+    },
+    { once: true },
+  );
 
   // 初回保存を待つ間の DOM 追加も監視し、同じキューで順に保存する。
   await batchProcessor.runInitial();
