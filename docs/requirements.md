@@ -1,6 +1,8 @@
-# Kansu: infinite scroll archiver 要件定義書
+# Kansu - Infinite Scroll Archiver 要件定義書
 
 ## 1. 目的
+
+ストアとブラウザでの拡張機能の表示名は「Kansu - Infinite Scroll Archiver」とし、画面内では「Kansu」と略記します。
 
 本プロジェクト「Kansu (巻子)」は、無限スクロール型サイトで画面上に表示された情報を、ユーザー定義ルールに基づいて収集・保存・検索可能にするブラウザ拡張機能です。  
 主目的は次の2点です。
