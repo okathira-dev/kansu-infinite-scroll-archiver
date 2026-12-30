@@ -1,17 +1,36 @@
 import { execFileSync } from "node:child_process";
+import type { Page } from "@playwright/test";
 import { E2E_BACKGROUND_SYNC_TIMEOUT_MS, E2E_STEP_TIMEOUT_MS } from "./constants";
+import { createFeedConfig } from "./feedConfig";
 import { expect, sendRuntimeMessage, test } from "./fixtures";
 import { openPopup } from "./pages/popup";
 
+// 体験例間でビルド出力を共有するため、このファイルは1ワーカーで検証する。
+test.describe.configure({ mode: "default" });
+test.beforeAll(() => {
+  execFileSync(process.execPath, ["scripts/build-site.mjs"]);
+});
+
 const root = "https://okathira.github.io/kansu-infinite-scroll-archiver/";
 const url = `${root}tutorial/`;
+
+async function recordTutorialUrl(page: Page) {
+  // 拡張 API による新規タブの初回遷移は Playwright のルートを通らないため、
+  // 開こうとした URL を記録し、テスト用タブで同じ URL の生成物を読み込む。
+  await page.evaluate(() => {
+    const api = (globalThis as { chrome?: { tabs: { create: unknown } } }).chrome;
+    if (!api) throw new Error("拡張 API が利用できません");
+    api.tabs.create = async ({ url }: { url: string }) => {
+      document.body.dataset.tutorialUrl = url;
+    };
+  });
+}
 
 test("体験用の本棚で初回と追加分の書名と表紙 URL を取り込める", async ({
   context,
   page,
   extensionId,
 }) => {
-  execFileSync(process.execPath, ["scripts/build-site.mjs"]);
   const files = new Map([
     [url, "tutorial/index.html"],
     [`${root}tutorial.js`, "tutorial.js"],
@@ -36,15 +55,7 @@ test("体験用の本棚で初回と追加分の書名と表紙 URL を取り込
     await route.fulfill({ path: `site-dist/${file}` });
   });
   await openPopup(page, extensionId);
-  // 拡張 API による新規タブの初回遷移は Playwright のルートを通らないため、
-  // 開こうとした URL を記録し、テスト用タブで同じ URL の生成物を読み込む。
-  await page.evaluate(() => {
-    const api = (globalThis as { chrome?: { tabs: { create: unknown } } }).chrome;
-    if (!api) throw new Error("拡張 API が利用できません");
-    api.tabs.create = async ({ url }: { url: string }) => {
-      document.body.dataset.tutorialUrl = url;
-    };
-  });
+  await recordTutorialUrl(page);
   await page.getByRole("button", { name: "チュートリアルを試す" }).click();
   await expect(page.locator("body")).toHaveAttribute("data-tutorial-url", url);
   const shelf = await context.newPage();
@@ -104,3 +115,71 @@ test("体験用の本棚で初回と追加分の書名と表紙 URL を取り込
   expect(coverRequests).toBe(24);
   expect(unexpected).toEqual([]);
 });
+
+for (const kind of ["chat", "timeline"] as const) {
+  const chat = kind === "chat";
+  test(
+    chat
+      ? "配信のコメント欄から流れて消えたコメントを検索できる"
+      : "スクロールで追加した投稿を検索できる",
+    async ({ context, page, extensionId }) => {
+      const target = `${root + kind}/`;
+      await context.route(/^https?:/, async (route) => {
+        const url = route.request().url();
+        const file =
+          url === target
+            ? `${kind}/index.html`
+            : ["style.css", "mark.svg", "stream.js"].find((name) => root + name === url);
+        if (!file) return route.abort();
+        return route.fulfill({ path: `site-dist/${file}` });
+      });
+      await openPopup(page, extensionId);
+      const saved = await sendRuntimeMessage<{ ok: boolean }>(context, extensionId, {
+        type: "configs/save",
+        payload: { ...createFeedConfig("a", "広域の設定"), urlPatterns: ["<all_urls>"] },
+      });
+      expect(saved.ok).toBe(true);
+      await recordTutorialUrl(page);
+      await page
+        .getByLabel("体験するページ")
+        .selectOption({ label: chat ? "配信のコメント欄" : "タイムライン" });
+      await page.getByRole("button", { name: "チュートリアルを試す" }).click();
+      await expect(page.locator("body")).toHaveAttribute("data-tutorial-url", target);
+      const demo = await context.newPage();
+      await demo.goto(target, { timeout: E2E_STEP_TIMEOUT_MS });
+      const total = async (keyword = "") => {
+        const result = await sendRuntimeMessage<{ ok: boolean; data: { total: number } }>(
+          context,
+          extensionId,
+          {
+            type: "records/search",
+            payload: {
+              serviceId: `kansu-tutorial-${kind}`,
+              keyword,
+              targetFieldNames: ["本文"],
+              sortBy: "番号",
+              sortOrder: "asc",
+              page: 1,
+              pageSize: 30,
+            },
+          },
+        );
+        expect(result.ok).toBe(true);
+        return result.data.total;
+      };
+      const sync = { timeout: E2E_BACKGROUND_SYNC_TIMEOUT_MS };
+      await expect.poll(() => total(), sync).toBe(chat ? 5 : 8);
+      if (chat) {
+        await demo.getByRole("button", { name: "再生" }).click();
+        await expect(demo.locator(".message").filter({ hasText: "月明かり" })).toHaveCount(0, sync);
+        await demo.getByRole("button", { name: "一時停止" }).click();
+        await expect.poll(() => total(), sync).toBeGreaterThan(5);
+        expect(await total("月明かり")).toBe(1);
+      } else {
+        await demo.locator("#next").scrollIntoViewIfNeeded();
+        await expect.poll(() => total(), sync).toBe(16);
+        expect(await total("灯台")).toBe(2);
+      }
+    },
+  );
+}

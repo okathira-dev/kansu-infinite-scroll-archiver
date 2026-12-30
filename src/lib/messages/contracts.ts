@@ -1,3 +1,4 @@
+import type { Tutorial } from "@/lib/tutorial";
 import type { ExportPayload, ImportPayload, SearchQuery, ServiceConfig } from "@/lib/types";
 
 /**
@@ -11,7 +12,7 @@ export type RequestMessage =
   | { type: "records/countByServiceId"; payload: { serviceId: string } }
   | { type: "records/countsByService" }
   | { type: "configs/list" }
-  | { type: "configs/prepareTutorial" }
+  | { type: "configs/prepareTutorial"; payload: Tutorial }
   | { type: "configs/save"; payload: ServiceConfig }
   | { type: "configs/delete"; payload: { id: string; deleteRecords?: boolean } }
   | { type: "data/export"; payload: { serviceId: string } }

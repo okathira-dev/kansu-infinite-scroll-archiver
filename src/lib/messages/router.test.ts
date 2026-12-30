@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createTestDb } from "@/lib/db/createTestDb";
 import { SUPPORTED_SCHEMA_VERSION } from "@/lib/import-export/schemaVersion";
 import { RecordRepository, ServiceConfigRepository } from "@/lib/repositories";
-import { createTutorialConfig, tutorialId, tutorialUrl } from "@/lib/tutorial";
+import { createTutorialConfig, tutorials } from "@/lib/tutorial";
 import { createNotificationSettings } from "@/lib/types";
 import { MessageRouter } from "./router";
 
@@ -65,13 +65,13 @@ describe("メッセージルータ", () => {
   it("体験用の設定は要求されたときだけ追加し、同時に開始しても重複しない", async () => {
     const { db, router } = createTestRouter();
     expect(await db.serviceConfigs.count()).toBe(0);
-    const request = { type: "configs/prepareTutorial" };
+    const request = { type: "configs/prepareTutorial", payload: "books" };
     const replies = await Promise.all([router.handleRaw(request), router.handleRaw(request)]);
     expect(replies.every((reply) => reply.ok)).toBe(true);
     expect(await db.serviceConfigs.count()).toBe(1);
-    expect(await db.serviceConfigs.get(tutorialId)).toMatchObject({
+    expect(await db.serviceConfigs.get("kansu-tutorial-books")).toMatchObject({
       enabled: true,
-      urlPatterns: [tutorialUrl],
+      urlPatterns: [tutorials.books.url],
     });
   });
 
@@ -79,13 +79,15 @@ describe("メッセージルータ", () => {
     "体験開始時に既存の無効設定や別の URL を変更しない %o",
     async (override) => {
       const { db, router } = createTestRouter();
-      const original = { ...createTutorialConfig(), ...override, name: "変更済み" };
+      const original = { ...createTutorialConfig("books"), ...override, name: "変更済み" };
       await db.serviceConfigs.add(original);
-      expect(await router.handleRaw({ type: "configs/prepareTutorial" })).toMatchObject({
+      expect(
+        await router.handleRaw({ type: "configs/prepareTutorial", payload: "books" }),
+      ).toMatchObject({
         ok: false,
         error: { code: "TUTORIAL_CONFIG_CONFLICT" },
       });
-      expect(await db.serviceConfigs.get(tutorialId)).toEqual(original);
+      expect(await db.serviceConfigs.get("kansu-tutorial-books")).toEqual(original);
     },
   );
 

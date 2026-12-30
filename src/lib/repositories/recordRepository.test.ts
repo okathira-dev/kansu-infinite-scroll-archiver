@@ -28,7 +28,7 @@ const createRecord = (params: {
 const createRepository = async (...ids: string[]) => {
   const db = createTestDb();
   await db.serviceConfigs.bulkAdd(
-    (ids.length ? ids : ["service-1"]).map((id) => ({ ...createTutorialConfig(), id })),
+    (ids.length ? ids : ["service-1"]).map((id) => ({ ...createTutorialConfig("books"), id })),
   );
   return new RecordRepository(db);
 };
