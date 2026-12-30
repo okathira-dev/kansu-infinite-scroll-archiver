@@ -1,6 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" fill="none" stroke="#446966" stroke-linecap="round" stroke-linejoin="round">
   <title>Kansu</title>
-  <rect width="48" height="48" rx="12" fill="#124945"/>
-  <path fill="#fffbef" d="M12 10h6v13L30 10h8L25 24l13 14h-9L18 26v12h-6z"/>
-  <circle cx="34" cy="24" r="3.2" fill="#ffaf65"/>
+  <g stroke-width="2">
+    <path fill="#FEF9E1" d="M16 24h64v48H16z"/>
+    <g stroke-width="4">
+      <path fill="#5D8DFE" stroke="#5D8DFE" d="M36 12 48 2 60 12Z"/>
+      <path fill="#5D8DFE" stroke="#5D8DFE" d="M36 84 48 94 60 84Z"/>
+    </g>
+    <g fill="#FFAC38">
+      <rect x="1" y="20" width="94" height="8" rx="3"/>
+      <rect x="1" y="68" width="94" height="8" rx="3"/>
+    </g>
+    <g fill="#00995E">
+      <rect x="12" y="18" width="72" height="12" rx="5"/>
+      <rect x="12" y="66" width="72" height="12" rx="5"/>
+    </g>
+    <g stroke="none">
+      <rect x="21" y="35" width="12" height="11" rx="2" fill="#5D8DFE"/>
+      <rect x="21" y="50" width="12" height="11" rx="2" fill="#FFAC38"/>
+    </g>
+    <g stroke="#446966" stroke-width="4">
+      <path d="M39 37h34M39 52h34"/>
+      <path d="M39 44h8.29412M39 59h15"/>
+    </g>
+  </g>
 </svg>
