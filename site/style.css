@@ -148,6 +148,13 @@ small {
   max-width: 28em;
   font-size: 1.08rem;
 }
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin-top: 2rem;
+}
 .button {
   display: inline-flex;
   align-items: center;
@@ -158,6 +165,10 @@ small {
   color: white;
   padding: 0.7em 1.5em;
   margin-top: 1em;
+}
+.hero-actions .button {
+  gap: 0.75rem;
+  margin-top: 0;
 }
 .button:hover {
   background: #22635d;
